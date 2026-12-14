@@ -144,8 +144,8 @@ export default function Analytics() {
         />
       </section>
 
-      {/* Main Cumulative Return Chart */}
-      <section className="surface-card card-pad" style={{ marginBottom: 16 }}>
+      {/* Main Cumulative Return Chart (Level 2 Elevated) */}
+      <section className="surface-elevated card-pad" style={{ marginBottom: 20 }}>
         <div className="card-header">
           <div>
             <h2 className="card-title">Historical Cumulative Performance</h2>

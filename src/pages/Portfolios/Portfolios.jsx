@@ -157,7 +157,7 @@ export default function Portfolios() {
             return (
               <div
                 key={pf.id}
-                className="surface-card card-pad"
+                className="surface-card surface-interactive card-pad"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',

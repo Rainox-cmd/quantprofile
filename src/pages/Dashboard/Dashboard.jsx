@@ -138,9 +138,9 @@ export default function Dashboard() {
         />
       </section>
 
-      {/* Main Asymmetric Section: Cumulative Chart + Allocation */}
+      {/* Main Asymmetric Section: Cumulative Chart (Level 2 Elevated) + Allocation (Level 1) */}
       <section className="grid-asymmetric-main">
-        <div className="surface-card card-pad">
+        <div className="surface-elevated card-pad">
           <div className="card-header">
             <div>
               <h2 className="card-title">Historical Cumulative Return vs. SPY</h2>

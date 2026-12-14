@@ -160,9 +160,9 @@ export default function RiskAnalysis() {
         />
       </section>
 
-      {/* Drawdown Chart + Concentration */}
-      <section className="grid-asymmetric-main" style={{ marginBottom: 16 }}>
-        <div className="surface-card card-pad">
+      {/* Drawdown Chart (Level 2 Elevated) + Concentration */}
+      <section className="grid-asymmetric-main" style={{ marginBottom: 20 }}>
+        <div className="surface-elevated card-pad">
           <div className="card-header">
             <div>
               <h2 className="card-title">Historical Drawdown Profile</h2>

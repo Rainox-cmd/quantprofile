@@ -3,14 +3,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: border-color var(--transition-fast), transform var(--transition-fast),
-    box-shadow var(--transition-fast);
-}
-
-.stat-card:hover {
-  border-color: var(--crystal-border-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--crystal-highlight-strong), var(--shadow-md);
 }
 
 .stat-card-top {

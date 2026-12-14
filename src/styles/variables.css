@@ -69,16 +69,19 @@
     inset 1px 0 0 rgba(220, 246, 255, 0.16),
     inset 0 -1px 0 rgba(4, 12, 24, 0.35);
 
-  /* Layered Contact + Ambient Shadows */
-  --shadow-sm:
-    0 2px 5px rgba(1, 6, 14, 0.34),
-    0 8px 20px rgba(2, 9, 20, 0.32);
-  --shadow-md:
-    0 3px 8px rgba(1, 6, 14, 0.40),
-    0 14px 34px rgba(1, 8, 18, 0.46);
-  --shadow-lg:
-    0 4px 12px rgba(1, 5, 12, 0.48),
-    0 22px 50px rgba(1, 7, 16, 0.60);
+  /* 4-Level Floating Elevation Shadows (Contact + Soft Ambient) */
+  --elev-1-shadow:
+    0 2px 5px rgba(1, 7, 16, 0.30),
+    0 12px 28px -6px rgba(1, 8, 18, 0.42);
+  --elev-2-shadow:
+    0 4px 10px rgba(1, 7, 16, 0.36),
+    0 20px 44px -8px rgba(1, 8, 18, 0.56);
+  --elev-3-shadow:
+    0 8px 18px rgba(1, 6, 14, 0.44),
+    0 28px 60px -10px rgba(0, 6, 14, 0.68);
+  --shadow-sm: var(--elev-1-shadow);
+  --shadow-md: var(--elev-2-shadow);
+  --shadow-lg: var(--elev-3-shadow);
 
   /* Icy Blue, Cyan & Muted Teal Accents */
   --accent-primary: #6AD8EA;
@@ -185,16 +188,19 @@
     inset 1px 0 0 rgba(255, 255, 255, 0.80),
     inset 0 -1px 0 rgba(92, 138, 166, 0.20);
 
-  /* Layered Contact + Ambient Shadows */
-  --shadow-sm:
-    0 1px 3px rgba(20, 52, 76, 0.08),
-    0 6px 18px rgba(24, 62, 90, 0.08);
-  --shadow-md:
-    0 2px 6px rgba(20, 52, 76, 0.10),
-    0 14px 30px rgba(24, 62, 90, 0.12);
-  --shadow-lg:
-    0 4px 10px rgba(20, 52, 76, 0.12),
-    0 20px 44px rgba(24, 62, 90, 0.16);
+  /* 4-Level Floating Elevation Shadows (Contact + Soft Ambient) */
+  --elev-1-shadow:
+    0 2px 4px rgba(18, 50, 74, 0.08),
+    0 10px 24px -6px rgba(20, 56, 84, 0.12);
+  --elev-2-shadow:
+    0 4px 10px rgba(18, 50, 74, 0.10),
+    0 18px 40px -8px rgba(20, 56, 84, 0.16);
+  --elev-3-shadow:
+    0 8px 18px rgba(18, 50, 74, 0.14),
+    0 26px 56px -10px rgba(20, 56, 84, 0.22);
+  --shadow-sm: var(--elev-1-shadow);
+  --shadow-md: var(--elev-2-shadow);
+  --shadow-lg: var(--elev-3-shadow);
 
   /* Glacier Teal & Steel-Blue Accents */
   --accent-primary: #128396;

@@ -100,7 +100,7 @@ input[type='checkbox'] {
   box-shadow: var(--crystal-highlight), var(--shadow-sm);
 }
 
-/* Primary Frosted Glass — Main content cards & chart containers */
+/* Level 1 — Primary Floating Frosted Compartment */
 .surface-card {
   background-color: var(--glass-primary-bg);
   background-image: var(--glass-primary-sheen);
@@ -113,12 +113,12 @@ input[type='checkbox'] {
   border-right-color: var(--crystal-border-right);
   border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
-  box-shadow: var(--crystal-highlight), var(--shadow-sm);
+  box-shadow: var(--crystal-highlight), var(--elev-1-shadow);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
     transform var(--transition-fast);
 }
 
-/* Dense Data Glass — Tables, Builder holdings & Correlation Matrix */
+/* Level 1 (Dense) — Floating Compartment for Financial Tables & Matrices */
 .surface-card-dense {
   background-color: var(--glass-dense-bg);
   background-image: var(--glass-primary-sheen);
@@ -131,23 +131,47 @@ input[type='checkbox'] {
   border-right-color: var(--crystal-border-right);
   border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
-  box-shadow: var(--crystal-highlight), var(--shadow-sm);
+  box-shadow: var(--crystal-highlight), var(--elev-1-shadow);
 }
 
-/* Recessed Secondary Frosted Well */
+/* Level 2 — Elevated Focal Compartment (Primary Charts & Highlighted Panels) */
+.surface-elevated {
+  background-color: var(--glass-primary-bg);
+  background-image: var(--glass-icy-sheen);
+  backdrop-filter: blur(var(--blur-lg)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(145%);
+  border-style: solid;
+  border-width: 1px;
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-right-color: var(--crystal-border-right);
+  border-bottom-color: var(--crystal-border-bottom);
+  border-radius: var(--radius-md);
+  box-shadow: var(--crystal-highlight-strong), var(--elev-2-shadow);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+/* Interactive Floating Card — Subtle elevation lift on hover */
+.surface-interactive:hover {
+  border-color: var(--crystal-border-hover);
+  box-shadow: var(--crystal-highlight-strong), var(--elev-2-shadow);
+  transform: translateY(-2px);
+}
+
+/* Nested / Recessed Secondary Well (Distinct from independent floating panels) */
 .surface-card-secondary {
   background-color: var(--glass-secondary-bg);
   background-image: var(--glass-clear-sheen);
   backdrop-filter: blur(var(--blur-sm)) saturate(120%);
   -webkit-backdrop-filter: blur(var(--blur-sm)) saturate(120%);
   border: 1px solid var(--crystal-border);
-  border-top-color: var(--crystal-border-top);
+  border-top-color: rgba(255, 255, 255, 0.18);
   border-radius: var(--radius-sm);
-  box-shadow: var(--crystal-highlight);
+  box-shadow: inset 0 1px 3px rgba(2, 8, 16, 0.14);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-/* Icy Glass — Cold-tinted specular panels */
+/* Level 2 — Icy Glass (Cold-tinted specular panels) */
 .glass-icy {
   background-color: var(--glass-icy-bg);
   background-image: var(--glass-icy-sheen);
@@ -160,10 +184,10 @@ input[type='checkbox'] {
   border-right-color: var(--crystal-border-right);
   border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
-  box-shadow: var(--crystal-highlight-strong), var(--shadow-md);
+  box-shadow: var(--crystal-highlight-strong), var(--elev-2-shadow);
 }
 
-/* Elevated Glass — Floating tooltips, popovers, dialogs, auth card */
+/* Level 3 — Elevated Floating Overlays (Tooltips, Popovers, Dialogs, Auth Card) */
 .glass-panel {
   background-color: var(--glass-elevated-bg);
   background-image: var(--glass-elevated-sheen);
@@ -176,7 +200,7 @@ input[type='checkbox'] {
   border-right-color: var(--crystal-border-right);
   border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
-  box-shadow: var(--crystal-highlight-strong), var(--shadow-lg);
+  box-shadow: var(--crystal-highlight-strong), var(--elev-3-shadow);
 }
 
 @supports not (backdrop-filter: blur(1px)) {

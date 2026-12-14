@@ -41,7 +41,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={theme === 'dark' ? 'glass-icy' : 'surface-card-secondary'}
+              className={`${theme === 'dark' ? 'glass-icy' : 'surface-card-secondary'} surface-interactive`}
               style={{
                 padding: 14,
                 textAlign: 'left',
@@ -64,7 +64,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={theme === 'light' ? 'glass-icy' : 'surface-card-secondary'}
+              className={`${theme === 'light' ? 'glass-icy' : 'surface-card-secondary'} surface-interactive`}
               style={{
                 padding: 14,
                 textAlign: 'left',
