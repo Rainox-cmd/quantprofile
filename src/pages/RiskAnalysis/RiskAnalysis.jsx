@@ -304,7 +304,10 @@ export default function RiskAnalysis() {
           </div>
         ) : (
           <div className="table-scroll">
-            <table className="qf-table qf-table-sticky-first" style={{ textAlign: 'center' }}>
+            <table
+              className="qf-table qf-table-sticky-first"
+              style={{ textAlign: 'center', borderCollapse: 'separate', borderSpacing: 3 }}
+            >
               <thead>
                 <tr>
                   <th style={{ width: 90 }}>Asset</th>

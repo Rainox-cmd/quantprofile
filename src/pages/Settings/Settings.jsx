@@ -41,11 +41,11 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className="surface-card-secondary"
+              className={theme === 'dark' ? 'glass-icy' : 'surface-card-secondary'}
               style={{
                 padding: 14,
                 textAlign: 'left',
-                borderColor: theme === 'dark' ? 'var(--accent-primary)' : undefined,
+                borderColor: theme === 'dark' ? 'var(--crystal-border-hover)' : undefined,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 8,
@@ -64,11 +64,11 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className="surface-card-secondary"
+              className={theme === 'light' ? 'glass-icy' : 'surface-card-secondary'}
               style={{
                 padding: 14,
                 textAlign: 'left',
-                borderColor: theme === 'light' ? 'var(--accent-primary)' : undefined,
+                borderColor: theme === 'light' ? 'var(--crystal-border-hover)' : undefined,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 8,

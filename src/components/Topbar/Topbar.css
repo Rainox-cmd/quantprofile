@@ -8,11 +8,12 @@
   justify-content: space-between;
   gap: 14px;
   padding: 0 24px;
-  background: var(--glass-elevated-bg);
-  backdrop-filter: blur(var(--blur-lg));
-  -webkit-backdrop-filter: blur(var(--blur-lg));
-  border-bottom: 1px solid var(--crystal-border);
-  box-shadow: var(--crystal-highlight);
+  background-color: var(--glass-elevated-bg);
+  background-image: var(--glass-elevated-sheen);
+  backdrop-filter: blur(var(--blur-xl)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--blur-xl)) saturate(145%);
+  border-bottom: 1px solid var(--crystal-border-strong);
+  box-shadow: var(--crystal-highlight), var(--shadow-sm);
 }
 
 .topbar-left {

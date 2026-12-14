@@ -9,7 +9,7 @@ export default function StatCard({
   highlight = false,
 }) {
   return (
-    <div className={`stat-card ${highlight ? 'glass-panel' : 'surface-card'}`}>
+    <div className={`stat-card ${highlight ? 'glass-icy' : 'surface-card'}`}>
       <div className="stat-card-top">
         <span className="stat-label">{label}</span>
         {Icon && (

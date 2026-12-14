@@ -1,57 +1,98 @@
 /* ==========================================================================
-   Quantfolio Crystal Ice Design System — CSS Custom Properties
+   Quantfolio — Realistic Crystal Ice & Optical Glass Design System
+   Consistent Top-Left Cold Light Source across Dark & Light Themes
    ========================================================================== */
 
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Atmospheric Midnight Navy & Glacial Foundations */
-  --bg-main: #060D16;
+  /* Deep Glacial Navy & Arctic Blue Environment */
+  --bg-main: #050C17;
   --bg-atmosphere:
-    radial-gradient(900px 520px at 12% -8%, rgba(56, 152, 184, 0.16), transparent 62%),
-    radial-gradient(760px 460px at 88% 6%, rgba(99, 210, 227, 0.11), transparent 60%),
-    radial-gradient(820px 540px at 50% 105%, rgba(28, 78, 114, 0.18), transparent 65%);
+    /* Diffused cold glacial light from top-left */
+    radial-gradient(960px 580px at 8% -4%, rgba(92, 206, 238, 0.27), transparent 58%),
+    /* Secondary arctic cyan refraction top-right */
+    radial-gradient(740px 500px at 92% 10%, rgba(145, 228, 248, 0.18), transparent 55%),
+    /* Diagonal light streak through ice */
+    linear-gradient(128deg, rgba(124, 222, 248, 0.10) 0%, transparent 38%, rgba(58, 152, 196, 0.08) 72%, transparent 100%),
+    /* Deep arctic trench bottom-center */
+    radial-gradient(900px 620px at 48% 105%, rgba(22, 74, 114, 0.32), transparent 64%),
+    linear-gradient(180deg, #071220 0%, #050C17 55%, #040912 100%);
 
-  /* Layered Crystal Glass Materials */
-  --glass-primary-bg: rgba(16, 30, 46, 0.58);
-  --glass-secondary-bg: rgba(22, 41, 62, 0.44);
-  --glass-elevated-bg: rgba(13, 25, 39, 0.80);
-  --glass-dense-bg: rgba(13, 24, 38, 0.82);
-  --glass-sidebar-bg: rgba(11, 22, 35, 0.72);
-  --glass-input-bg: rgba(8, 17, 28, 0.62);
-  --glass-hover-bg: rgba(34, 62, 88, 0.56);
+  /* 4-Tier Optical Glass Materials (translucent enough to reveal arctic bg) */
+  /* 1. Clear Glass (high background visibility) */
+  --glass-clear-bg: rgba(16, 36, 58, 0.20);
+  --glass-clear-sheen: linear-gradient(135deg, rgba(210, 246, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 50%, rgba(4, 12, 22, 0.08) 100%);
 
-  /* Backdrop Blur Strengths */
-  --blur-sm: 8px;
-  --blur-md: 14px;
-  --blur-lg: 20px;
+  /* 2. Frosted Glass (Primary Panels) */
+  --glass-primary-bg: rgba(14, 31, 50, 0.34);
+  --glass-primary-sheen: linear-gradient(135deg, rgba(212, 246, 255, 0.12) 0%, rgba(150, 220, 244, 0.03) 45%, rgba(5, 14, 26, 0.12) 100%);
 
-  /* Crystal Edges & Specular Highlights */
-  --crystal-border: rgba(176, 226, 242, 0.15);
-  --crystal-border-strong: rgba(176, 226, 242, 0.28);
-  --crystal-border-hover: rgba(126, 222, 238, 0.36);
-  --crystal-highlight: inset 0 1px 0 rgba(218, 245, 255, 0.13);
-  --crystal-highlight-strong: inset 0 1px 0 rgba(224, 248, 255, 0.22);
+  /* 3. Icy Glass (Cold-tinted highlights & active surfaces) */
+  --glass-icy-bg: rgba(22, 52, 78, 0.36);
+  --glass-icy-sheen: linear-gradient(135deg, rgba(205, 248, 255, 0.19) 0%, rgba(112, 218, 240, 0.06) 52%, rgba(8, 24, 40, 0.12) 100%);
 
-  /* Depth Shadows */
-  --shadow-sm: 0 4px 14px rgba(2, 8, 15, 0.32);
-  --shadow-md: 0 10px 30px rgba(2, 8, 15, 0.46);
-  --shadow-lg: 0 16px 44px rgba(1, 6, 12, 0.60);
+  /* 4. Elevated Glass (Floating tooltips, popovers, auth card) */
+  --glass-elevated-bg: rgba(11, 24, 40, 0.64);
+  --glass-elevated-sheen: linear-gradient(135deg, rgba(220, 248, 255, 0.15) 0%, rgba(140, 215, 240, 0.04) 48%, rgba(3, 10, 18, 0.16) 100%);
+
+  /* Dense Data Glass (Tables & Correlation Matrix) */
+  --glass-dense-bg: rgba(10, 22, 36, 0.56);
+  --glass-secondary-bg: rgba(18, 38, 60, 0.26);
+  --glass-sidebar-bg: rgba(9, 20, 34, 0.46);
+  --glass-input-bg: rgba(7, 16, 28, 0.46);
+  --glass-hover-bg: rgba(42, 82, 114, 0.38);
+
+  /* Blur Strengths (tuned so underlying bg shapes remain recognizable) */
+  --blur-sm: 7px;
+  --blur-md: 12px;
+  --blur-lg: 18px;
+  --blur-xl: 22px;
+
+  /* Directional Crystal Borders (brighter top/left, deeper bottom/right) */
+  --crystal-border: rgba(176, 230, 248, 0.16);
+  --crystal-border-top: rgba(216, 248, 255, 0.32);
+  --crystal-border-left: rgba(200, 242, 255, 0.24);
+  --crystal-border-bottom: rgba(88, 152, 182, 0.16);
+  --crystal-border-right: rgba(98, 162, 192, 0.14);
+  --crystal-border-strong: rgba(186, 236, 252, 0.30);
+  --crystal-border-hover: rgba(132, 232, 248, 0.48);
+
+  /* Specular Inner Reflections */
+  --crystal-highlight:
+    inset 0 1px 0 rgba(228, 250, 255, 0.20),
+    inset 1px 0 0 rgba(210, 244, 255, 0.10),
+    inset 0 -1px 0 rgba(4, 12, 24, 0.28);
+  --crystal-highlight-strong:
+    inset 0 1px 0 rgba(238, 252, 255, 0.30),
+    inset 1px 0 0 rgba(220, 246, 255, 0.16),
+    inset 0 -1px 0 rgba(4, 12, 24, 0.35);
+
+  /* Layered Contact + Ambient Shadows */
+  --shadow-sm:
+    0 2px 5px rgba(1, 6, 14, 0.34),
+    0 8px 20px rgba(2, 9, 20, 0.32);
+  --shadow-md:
+    0 3px 8px rgba(1, 6, 14, 0.40),
+    0 14px 34px rgba(1, 8, 18, 0.46);
+  --shadow-lg:
+    0 4px 12px rgba(1, 5, 12, 0.48),
+    0 22px 50px rgba(1, 7, 16, 0.60);
 
   /* Icy Blue, Cyan & Muted Teal Accents */
-  --accent-primary: #63D2E3;
-  --accent-primary-hover: #7CE0EE;
-  --accent-primary-muted: rgba(99, 210, 227, 0.15);
-  --accent-secondary: #83C5DF;
-  --accent-secondary-muted: rgba(131, 197, 223, 0.14);
-  --accent-ice: #C8F1FA;
+  --accent-primary: #6AD8EA;
+  --accent-primary-hover: #88E6F4;
+  --accent-primary-muted: rgba(106, 216, 234, 0.16);
+  --accent-secondary: #8CCCE4;
+  --accent-secondary-muted: rgba(140, 204, 228, 0.15);
+  --accent-ice: #D4F6FF;
 
   /* Typography */
-  --text-primary: #ECF5FA;
-  --text-secondary: #9EB6C7;
-  --text-muted: #6C8699;
-  --text-inverse: #06101B;
+  --text-primary: #EEF7FC;
+  --text-secondary: #A5BED0;
+  --text-muted: #7490A4;
+  --text-inverse: #05111D;
 
   /* Compatibility Aliases */
   --bg-surface: var(--glass-primary-bg);
@@ -68,73 +109,105 @@
   --glass-shadow: var(--shadow-md);
 
   /* Semantic Status */
-  --color-positive: #54D1A1;
-  --color-positive-muted: rgba(84, 209, 161, 0.15);
-  --color-negative: #EB7D84;
-  --color-negative-muted: rgba(235, 125, 132, 0.15);
-  --color-warning: #EAC273;
-  --color-warning-muted: rgba(234, 194, 115, 0.15);
+  --color-positive: #5AD7A6;
+  --color-positive-muted: rgba(90, 215, 166, 0.16);
+  --color-negative: #EF838A;
+  --color-negative-muted: rgba(239, 131, 138, 0.16);
+  --color-warning: #EEC77A;
+  --color-warning-muted: rgba(238, 199, 122, 0.16);
 
   /* Crystal Chart Palette */
-  --chart-1: #63D2E3;
-  --chart-2: #83C5DF;
-  --chart-3: #54D1A1;
-  --chart-4: #EAC273;
-  --chart-5: #9E9BF0;
-  --chart-6: #EB7D84;
-  --chart-7: #66B9B4;
-  --chart-8: #9BB4C9;
-  --chart-benchmark: #9EB6C7;
-  --chart-grid: rgba(176, 226, 242, 0.09);
-  --chart-axis: #809BAE;
+  --chart-1: #6AD8EA;
+  --chart-2: #8CCCE4;
+  --chart-3: #5AD7A6;
+  --chart-4: #EEC77A;
+  --chart-5: #A3A0F4;
+  --chart-6: #EF838A;
+  --chart-7: #6BC0BA;
+  --chart-8: #A2BCD0;
+  --chart-benchmark: #A5BED0;
+  --chart-grid: rgba(186, 236, 252, 0.10);
+  --chart-axis: #88A4B8;
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Glacier Frost Light Foundations */
-  --bg-main: #EBF2F6;
+  /* Cool Arctic Steel-Blue & Glacier Mist Environment (tonal depth so white glass pops) */
+  --bg-main: #D6E4EE;
   --bg-atmosphere:
-    radial-gradient(920px 540px at 10% -6%, rgba(114, 201, 222, 0.24), transparent 60%),
-    radial-gradient(760px 460px at 90% 8%, rgba(145, 212, 232, 0.20), transparent 58%),
-    radial-gradient(840px 540px at 50% 106%, rgba(182, 214, 232, 0.28), transparent 64%);
+    radial-gradient(960px 580px at 8% -4%, rgba(255, 255, 255, 0.72), transparent 58%),
+    radial-gradient(760px 480px at 92% 10%, rgba(114, 198, 224, 0.34), transparent 58%),
+    linear-gradient(128deg, rgba(255, 255, 255, 0.36) 0%, transparent 42%, rgba(124, 184, 214, 0.22) 76%, transparent 100%),
+    radial-gradient(920px 600px at 50% 106%, rgba(132, 178, 206, 0.42), transparent 64%),
+    linear-gradient(180deg, #DFECF4 0%, #D2E1EC 55%, #C6D8E6 100%);
 
-  /* Layered Frosted White-Ice Materials */
-  --glass-primary-bg: rgba(255, 255, 255, 0.68);
-  --glass-secondary-bg: rgba(242, 248, 251, 0.58);
-  --glass-elevated-bg: rgba(255, 255, 255, 0.86);
-  --glass-dense-bg: rgba(255, 255, 255, 0.88);
-  --glass-sidebar-bg: rgba(240, 247, 251, 0.74);
-  --glass-input-bg: rgba(255, 255, 255, 0.76);
-  --glass-hover-bg: rgba(226, 240, 247, 0.76);
+  /* 4-Tier Frosted White-Ice Glass Materials */
+  --glass-clear-bg: rgba(255, 255, 255, 0.24);
+  --glass-clear-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.12) 55%, rgba(176, 208, 228, 0.14) 100%);
 
-  --blur-sm: 8px;
-  --blur-md: 14px;
-  --blur-lg: 20px;
+  --glass-primary-bg: rgba(255, 255, 255, 0.40);
+  --glass-primary-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(240, 249, 255, 0.20) 48%, rgba(176, 210, 232, 0.16) 100%);
 
-  /* Polished Crystal Borders & Internal Specular Reflections */
-  --crystal-border: rgba(88, 134, 158, 0.18);
-  --crystal-border-strong: rgba(70, 118, 144, 0.30);
-  --crystal-border-hover: rgba(24, 143, 160, 0.42);
-  --crystal-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --crystal-highlight-strong: inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --glass-icy-bg: rgba(235, 248, 255, 0.44);
+  --glass-icy-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(196, 238, 250, 0.24) 52%, rgba(150, 202, 226, 0.18) 100%);
 
-  --shadow-sm: 0 3px 12px rgba(18, 46, 68, 0.06);
-  --shadow-md: 0 10px 28px rgba(18, 46, 68, 0.09);
-  --shadow-lg: 0 16px 40px rgba(18, 46, 68, 0.13);
+  --glass-elevated-bg: rgba(255, 255, 255, 0.68);
+  --glass-elevated-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.74) 0%, rgba(242, 250, 255, 0.32) 50%, rgba(182, 214, 234, 0.18) 100%);
 
-  /* Glacier Teal & Ice Accents */
-  --accent-primary: #158A9B;
-  --accent-primary-hover: #0F7382;
-  --accent-primary-muted: rgba(21, 138, 155, 0.12);
-  --accent-secondary: #3E7D9B;
-  --accent-secondary-muted: rgba(62, 125, 155, 0.12);
-  --accent-ice: #115E6B;
+  --glass-dense-bg: rgba(255, 255, 255, 0.62);
+  --glass-secondary-bg: rgba(246, 251, 255, 0.32);
+  --glass-sidebar-bg: rgba(240, 248, 253, 0.48);
+  --glass-input-bg: rgba(255, 255, 255, 0.54);
+  --glass-hover-bg: rgba(224, 242, 252, 0.58);
+
+  --blur-sm: 7px;
+  --blur-md: 12px;
+  --blur-lg: 18px;
+  --blur-xl: 22px;
+
+  /* Directional Crystal Borders */
+  --crystal-border: rgba(74, 122, 152, 0.22);
+  --crystal-border-top: rgba(255, 255, 255, 0.92);
+  --crystal-border-left: rgba(255, 255, 255, 0.78);
+  --crystal-border-bottom: rgba(74, 122, 152, 0.24);
+  --crystal-border-right: rgba(74, 122, 152, 0.20);
+  --crystal-border-strong: rgba(58, 108, 138, 0.32);
+  --crystal-border-hover: rgba(20, 138, 156, 0.46);
+
+  /* Specular Inner Reflections */
+  --crystal-highlight:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(92, 138, 166, 0.14);
+  --crystal-highlight-strong:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 1px 0 0 rgba(255, 255, 255, 0.80),
+    inset 0 -1px 0 rgba(92, 138, 166, 0.20);
+
+  /* Layered Contact + Ambient Shadows */
+  --shadow-sm:
+    0 1px 3px rgba(20, 52, 76, 0.08),
+    0 6px 18px rgba(24, 62, 90, 0.08);
+  --shadow-md:
+    0 2px 6px rgba(20, 52, 76, 0.10),
+    0 14px 30px rgba(24, 62, 90, 0.12);
+  --shadow-lg:
+    0 4px 10px rgba(20, 52, 76, 0.12),
+    0 20px 44px rgba(24, 62, 90, 0.16);
+
+  /* Glacier Teal & Steel-Blue Accents */
+  --accent-primary: #128396;
+  --accent-primary-hover: #0D6E7F;
+  --accent-primary-muted: rgba(18, 131, 150, 0.13);
+  --accent-secondary: #367696;
+  --accent-secondary-muted: rgba(54, 118, 150, 0.13);
+  --accent-ice: #0E5563;
 
   /* Typography */
-  --text-primary: #132836;
-  --text-secondary: #4D6575;
-  --text-muted: #6C8291;
+  --text-primary: #102534;
+  --text-secondary: #3F596B;
+  --text-muted: #5F7788;
   --text-inverse: #FFFFFF;
 
   /* Compatibility Aliases */
@@ -152,45 +225,41 @@
   --glass-shadow: var(--shadow-md);
 
   /* Semantic Status */
-  --color-positive: #1F8B65;
-  --color-positive-muted: rgba(31, 139, 101, 0.12);
-  --color-negative: #C6545F;
-  --color-negative-muted: rgba(198, 84, 95, 0.12);
-  --color-warning: #B37F22;
-  --color-warning-muted: rgba(179, 127, 34, 0.12);
+  --color-positive: #18825D;
+  --color-positive-muted: rgba(24, 130, 93, 0.13);
+  --color-negative: #C14C57;
+  --color-negative-muted: rgba(193, 76, 87, 0.13);
+  --color-warning: #A8741C;
+  --color-warning-muted: rgba(168, 116, 28, 0.13);
 
   /* Chart Palette */
-  --chart-1: #158A9B;
-  --chart-2: #3E7D9B;
-  --chart-3: #1F8B65;
-  --chart-4: #C08320;
-  --chart-5: #685DA6;
-  --chart-6: #C6545F;
-  --chart-7: #2D8A82;
-  --chart-8: #657F91;
-  --chart-benchmark: #6C8291;
-  --chart-grid: rgba(54, 90, 112, 0.10);
-  --chart-axis: #5E7483;
+  --chart-1: #128396;
+  --chart-2: #367696;
+  --chart-3: #18825D;
+  --chart-4: #B87B1B;
+  --chart-5: #6156A0;
+  --chart-6: #C14C57;
+  --chart-7: #278078;
+  --chart-8: #5A7487;
+  --chart-benchmark: #5F7788;
+  --chart-grid: rgba(48, 86, 110, 0.12);
+  --chart-axis: #526A7B;
 }
 
 :root {
-  /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Layout Dimensions */
   --sidebar-width: 240px;
   --sidebar-collapsed-width: 70px;
   --topbar-height: 58px;
 
-  /* Radii */
   --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
 
-  /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
   --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }

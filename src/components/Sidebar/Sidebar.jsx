@@ -43,6 +43,29 @@ export default function Sidebar({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
+  const renderNavGroup = (items) => (
+    <ul className="nav-list">
+      {items.map((item) => {
+        const Icon = item.icon;
+        return (
+          <li key={item.path}>
+            <NavLink
+              to={item.path}
+              end={item.end}
+              onClick={onCloseMobile}
+              className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`}
+              aria-label={item.label}
+              data-tooltip={collapsed ? item.label : undefined}
+            >
+              <Icon size={17} strokeWidth={1.9} className="nav-icon" />
+              {!collapsed && <span className="nav-label">{item.label}</span>}
+            </NavLink>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <>
       {mobileOpen && (
@@ -60,7 +83,12 @@ export default function Sidebar({
         aria-label="Primary navigation"
       >
         <div className="sidebar-brand">
-          <NavLink to="/" className="brand-link" onClick={onCloseMobile}>
+          <NavLink
+            to="/"
+            className="brand-link"
+            onClick={onCloseMobile}
+            aria-label="Quantfolio Overview"
+          >
             <div className="brand-mark" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <path
@@ -76,7 +104,7 @@ export default function Sidebar({
             {!collapsed && (
               <div className="brand-text">
                 <span className="brand-name">Quantfolio</span>
-                <span className="brand-tag">Analytics Terminal</span>
+                <span className="brand-tag">Crystal Analytics</span>
               </div>
             )}
           </NavLink>
@@ -93,71 +121,15 @@ export default function Sidebar({
 
         <nav className="sidebar-nav">
           {!collapsed && <div className="nav-section-label">Workspace</div>}
-          <ul className="nav-list">
-            {NAV_ITEMS.slice(0, 3).map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    end={item.end}
-                    onClick={onCloseMobile}
-                    className={({ isActive }) =>
-                      `nav-item ${isActive ? 'is-active' : ''}`
-                    }
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={17} className="nav-icon" />
-                    {!collapsed && <span className="nav-label">{item.label}</span>}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
+          {renderNavGroup(NAV_ITEMS.slice(0, 3))}
 
           {!collapsed && <div className="nav-section-label">Research & Risk</div>}
-          <ul className="nav-list">
-            {NAV_ITEMS.slice(3, 7).map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    onClick={onCloseMobile}
-                    className={({ isActive }) =>
-                      `nav-item ${isActive ? 'is-active' : ''}`
-                    }
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={17} className="nav-icon" />
-                    {!collapsed && <span className="nav-label">{item.label}</span>}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
+          {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
+          {renderNavGroup(NAV_ITEMS.slice(3, 7))}
 
           {!collapsed && <div className="nav-section-label">System</div>}
-          <ul className="nav-list">
-            {NAV_ITEMS.slice(7).map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.path}>
-                  <NavLink
-                    to={item.path}
-                    onClick={onCloseMobile}
-                    className={({ isActive }) =>
-                      `nav-item ${isActive ? 'is-active' : ''}`
-                    }
-                    title={collapsed ? item.label : undefined}
-                  >
-                    <Icon size={17} className="nav-icon" />
-                    {!collapsed && <span className="nav-label">{item.label}</span>}
-                  </NavLink>
-                </li>
-              );
-            })}
-          </ul>
+          {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
+          {renderNavGroup(NAV_ITEMS.slice(7))}
         </nav>
 
         <div className="sidebar-footer">
@@ -171,8 +143,9 @@ export default function Sidebar({
             type="button"
             className="collapse-btn"
             onClick={onToggleCollapse}
+            aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            data-tooltip={collapsed ? 'Expand sidebar' : undefined}
           >
             {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             {!collapsed && <span>Collapse</span>}

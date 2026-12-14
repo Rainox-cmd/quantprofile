@@ -4,11 +4,12 @@
   left: 0;
   bottom: 0;
   width: var(--sidebar-width);
-  background: var(--glass-sidebar-bg);
-  backdrop-filter: blur(var(--blur-lg));
-  -webkit-backdrop-filter: blur(var(--blur-lg));
-  border-right: 1px solid var(--crystal-border);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--glass-sidebar-bg);
+  background-image: var(--glass-primary-sheen);
+  backdrop-filter: blur(var(--blur-lg)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(140%);
+  border-right: 1px solid var(--crystal-border-strong);
+  box-shadow: var(--crystal-highlight), var(--shadow-md);
   display: flex;
   flex-direction: column;
   z-index: 40;
@@ -27,6 +28,11 @@
   justify-content: space-between;
   padding: 0 14px;
   border-bottom: 1px solid var(--crystal-border);
+}
+
+.qf-sidebar.is-collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 0 10px;
 }
 
 .brand-link {
@@ -79,10 +85,18 @@
 .sidebar-nav {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.qf-sidebar.is-collapsed .sidebar-nav {
+  overflow: visible;
+  align-items: center;
+  padding: 14px 8px;
+  gap: 8px;
 }
 
 .nav-section-label {
@@ -92,6 +106,13 @@
   letter-spacing: 0.06em;
   color: var(--text-muted);
   padding: 8px 10px 4px;
+}
+
+.nav-rail-divider {
+  width: 28px;
+  height: 1px;
+  background-color: var(--crystal-border);
+  margin: 2px 0;
 }
 
 .nav-list {
@@ -122,6 +143,8 @@
 
 .qf-sidebar.is-collapsed .nav-item {
   justify-content: center;
+  width: 42px;
+  height: 38px;
   padding: 0;
 }
 
@@ -149,6 +172,10 @@
   background-color: var(--accent-primary);
 }
 
+.qf-sidebar.is-collapsed .nav-item.is-active::before {
+  left: -14px;
+}
+
 .nav-icon {
   flex-shrink: 0;
 }
@@ -158,12 +185,47 @@
   text-overflow: ellipsis;
 }
 
+/* Crystal Ice Floating Tooltip for Collapsed Icon Rail (Hover + Keyboard Focus) */
+.qf-sidebar.is-collapsed [data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-elevated-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border: 1px solid var(--crystal-border-strong);
+  box-shadow: var(--crystal-highlight-strong), var(--shadow-md);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 60;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+}
+
+.qf-sidebar.is-collapsed [data-tooltip]:hover::after,
+.qf-sidebar.is-collapsed [data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
 .sidebar-footer {
   padding: 10px;
   border-top: 1px solid var(--crystal-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.qf-sidebar.is-collapsed .sidebar-footer {
+  align-items: center;
+  padding: 10px 8px;
 }
 
 .sidebar-edu-note {
@@ -188,14 +250,17 @@
 }
 
 .collapse-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 32px;
+  height: 34px;
   width: 100%;
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
+  border: 1px solid var(--crystal-border);
+  background: var(--glass-secondary-bg);
+  box-shadow: var(--crystal-highlight);
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -203,14 +268,25 @@
     border-color var(--transition-fast);
 }
 
+.qf-sidebar.is-collapsed .collapse-btn {
+  width: 42px;
+  height: 36px;
+}
+
 .collapse-btn:hover {
   background: var(--glass-hover-bg);
-  border-color: var(--crystal-border);
+  border-color: var(--crystal-border-hover);
   color: var(--text-primary);
 }
 
 .sidebar-mobile-backdrop {
   display: none;
+}
+
+@media (max-width: 1100px) and (min-width: 961px) {
+  :root {
+    --sidebar-width: 214px;
+  }
 }
 
 @media (max-width: 960px) {

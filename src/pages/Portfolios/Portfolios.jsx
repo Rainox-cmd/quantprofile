@@ -187,15 +187,13 @@ export default function Portfolios() {
                   </p>
 
                   <div
+                    className="surface-card-secondary"
                     style={{
                       display: 'grid',
                       gridTemplateColumns: 'repeat(2, 1fr)',
                       gap: 10,
                       marginTop: 14,
                       padding: '10px 12px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--bg-surface-secondary)',
-                      border: '1px solid var(--border-subtle)',
                     }}
                   >
                     <div>

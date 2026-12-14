@@ -43,7 +43,7 @@ export function MarketDataLoadingNotice() {
 
   return (
     <div
-      className="surface-card"
+      className="glass-clear"
       style={{
         padding: '10px 14px',
         marginBottom: 16,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Quantfolio Crystal Ice Global Styles
+   Quantfolio Global Styles — Realistic Crystal Ice Material System
    ========================================================================== */
 
 *,
@@ -61,7 +61,13 @@ button {
   padding: 0;
 }
 
-/* Tabular figures for financial numbers */
+input[type='checkbox'] {
+  accent-color: var(--accent-primary);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
 .num,
 .mono {
   font-variant-numeric: tabular-nums;
@@ -71,68 +77,115 @@ button {
   font-family: var(--font-mono);
 }
 
-/* Semantic text colours */
-.text-positive {
-  color: var(--color-positive);
+.text-positive { color: var(--color-positive); }
+.text-negative { color: var(--color-negative); }
+.text-warning { color: var(--color-warning); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+
+/* --------------------------------------------------------------------------
+   4-Tier Crystal Ice Glass Material Classes
+   -------------------------------------------------------------------------- */
+
+/* Clear Glass — High background visibility */
+.glass-clear {
+  background-color: var(--glass-clear-bg);
+  background-image: var(--glass-clear-sheen);
+  backdrop-filter: blur(var(--blur-sm)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--blur-sm)) saturate(125%);
+  border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-radius: var(--radius-md);
+  box-shadow: var(--crystal-highlight), var(--shadow-sm);
 }
 
-.text-negative {
-  color: var(--color-negative);
-}
-
-.text-warning {
-  color: var(--color-warning);
-}
-
-.text-secondary {
-  color: var(--text-secondary);
-}
-
-.text-muted {
-  color: var(--text-muted);
-}
-
-/* Primary Frosted Crystal Surface */
+/* Primary Frosted Glass — Main content cards & chart containers */
 .surface-card {
-  background: var(--glass-primary-bg);
-  backdrop-filter: blur(var(--blur-md));
-  -webkit-backdrop-filter: blur(var(--blur-md));
-  border: 1px solid var(--crystal-border);
+  background-color: var(--glass-primary-bg);
+  background-image: var(--glass-primary-sheen);
+  backdrop-filter: blur(var(--blur-md)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(135%);
+  border-style: solid;
+  border-width: 1px;
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-right-color: var(--crystal-border-right);
+  border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
   box-shadow: var(--crystal-highlight), var(--shadow-sm);
-  transition: background-color var(--transition-base), border-color var(--transition-fast),
-    box-shadow var(--transition-fast), transform var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
-/* Higher-opacity Crystal Surface for dense financial tables */
+/* Dense Data Glass — Tables, Builder holdings & Correlation Matrix */
 .surface-card-dense {
-  background: var(--glass-dense-bg);
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
-  border: 1px solid var(--crystal-border);
+  background-color: var(--glass-dense-bg);
+  background-image: var(--glass-primary-sheen);
+  backdrop-filter: blur(var(--blur-md)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(125%);
+  border-style: solid;
+  border-width: 1px;
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-right-color: var(--crystal-border-right);
+  border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
   box-shadow: var(--crystal-highlight), var(--shadow-sm);
 }
 
-/* Recessed Secondary Frosted Surface */
+/* Recessed Secondary Frosted Well */
 .surface-card-secondary {
-  background: var(--glass-secondary-bg);
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
+  background-color: var(--glass-secondary-bg);
+  background-image: var(--glass-clear-sheen);
+  backdrop-filter: blur(var(--blur-sm)) saturate(120%);
+  -webkit-backdrop-filter: blur(var(--blur-sm)) saturate(120%);
   border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
   border-radius: var(--radius-sm);
   box-shadow: var(--crystal-highlight);
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
-/* Elevated Frosted Crystal (Floating popovers, tooltips, highlight tiles) */
-.glass-panel {
-  background: var(--glass-elevated-bg);
-  backdrop-filter: blur(var(--blur-lg));
-  -webkit-backdrop-filter: blur(var(--blur-lg));
-  border: 1px solid var(--crystal-border-strong);
+/* Icy Glass — Cold-tinted specular panels */
+.glass-icy {
+  background-color: var(--glass-icy-bg);
+  background-image: var(--glass-icy-sheen);
+  backdrop-filter: blur(var(--blur-md)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(145%);
+  border-style: solid;
+  border-width: 1px;
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-right-color: var(--crystal-border-right);
+  border-bottom-color: var(--crystal-border-bottom);
   border-radius: var(--radius-md);
   box-shadow: var(--crystal-highlight-strong), var(--shadow-md);
+}
+
+/* Elevated Glass — Floating tooltips, popovers, dialogs, auth card */
+.glass-panel {
+  background-color: var(--glass-elevated-bg);
+  background-image: var(--glass-elevated-sheen);
+  backdrop-filter: blur(var(--blur-xl)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur-xl)) saturate(150%);
+  border-style: solid;
+  border-width: 1px;
+  border-top-color: var(--crystal-border-top);
+  border-left-color: var(--crystal-border-left);
+  border-right-color: var(--crystal-border-right);
+  border-bottom-color: var(--crystal-border-bottom);
+  border-radius: var(--radius-md);
+  box-shadow: var(--crystal-highlight-strong), var(--shadow-lg);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .surface-card,
+  .surface-card-dense,
+  .glass-panel,
+  .glass-icy {
+    background-color: var(--bg-main);
+  }
 }
 
 /* Badges & Pills */
@@ -146,30 +199,33 @@ button {
   font-weight: 500;
   line-height: 1.45;
   white-space: nowrap;
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
 }
 
 .badge-sample {
   background-color: var(--accent-primary-muted);
   color: var(--accent-primary);
-  border: 1px solid rgba(99, 210, 227, 0.28);
+  border: 1px solid rgba(106, 216, 234, 0.34);
+  box-shadow: inset 0 1px 0 rgba(220, 248, 255, 0.16);
 }
 
 .badge-positive {
   background-color: var(--color-positive-muted);
   color: var(--color-positive);
-  border: 1px solid rgba(84, 209, 161, 0.22);
+  border: 1px solid rgba(90, 215, 166, 0.26);
 }
 
 .badge-negative {
   background-color: var(--color-negative-muted);
   color: var(--color-negative);
-  border: 1px solid rgba(235, 125, 132, 0.22);
+  border: 1px solid rgba(239, 131, 138, 0.26);
 }
 
 .badge-warning {
   background-color: var(--color-warning-muted);
   color: var(--color-warning);
-  border: 1px solid rgba(234, 194, 115, 0.22);
+  border: 1px solid rgba(238, 199, 122, 0.26);
 }
 
 .badge-neutral {
@@ -206,26 +262,28 @@ button {
 .btn-primary {
   background: linear-gradient(180deg, var(--accent-primary-hover), var(--accent-primary));
   color: var(--text-inverse);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: var(--crystal-highlight-strong), 0 4px 14px rgba(99, 210, 227, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--crystal-highlight-strong), 0 4px 16px rgba(106, 216, 234, 0.22);
 }
 
 .btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
-  box-shadow: var(--crystal-highlight-strong), 0 6px 18px rgba(99, 210, 227, 0.28);
+  box-shadow: var(--crystal-highlight-strong), 0 6px 20px rgba(106, 216, 234, 0.30);
 }
 
 .btn-secondary {
-  background: var(--glass-secondary-bg);
+  background-color: var(--glass-secondary-bg);
+  background-image: var(--glass-clear-sheen);
   backdrop-filter: blur(var(--blur-sm));
   -webkit-backdrop-filter: blur(var(--blur-sm));
   color: var(--text-primary);
   border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
   box-shadow: var(--crystal-highlight);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--glass-hover-bg);
+  background-color: var(--glass-hover-bg);
   border-color: var(--crystal-border-hover);
 }
 
@@ -235,7 +293,7 @@ button {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--glass-hover-bg);
+  background-color: var(--glass-hover-bg);
   border-color: var(--crystal-border);
   color: var(--text-primary);
 }
@@ -247,7 +305,7 @@ button {
 
 .btn-danger-ghost:hover:not(:disabled) {
   background-color: var(--color-negative-muted);
-  border-color: rgba(235, 125, 132, 0.24);
+  border-color: rgba(239, 131, 138, 0.28);
 }
 
 .btn-sm {
@@ -261,8 +319,11 @@ button {
 .select {
   height: 34px;
   padding: 0 11px;
-  background: var(--glass-input-bg);
+  background-color: var(--glass-input-bg);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
   border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
   border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-size: 13px;
@@ -292,7 +353,9 @@ button {
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  background: var(--glass-input-bg);
+  background-color: var(--glass-input-bg);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
   border: 1px solid var(--crystal-border);
   border-radius: var(--radius-sm);
   gap: 2px;
@@ -301,11 +364,12 @@ button {
 .segmented-btn {
   padding: 4px 10px;
   border-radius: var(--radius-xs);
+  border: 1px solid transparent;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
   transition: background-color var(--transition-fast), color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .segmented-btn:hover {
@@ -313,9 +377,10 @@ button {
 }
 
 .segmented-btn.active {
-  background: var(--glass-hover-bg);
+  background-color: var(--glass-icy-bg);
+  background-image: var(--glass-icy-sheen);
   color: var(--accent-primary);
-  border: 1px solid var(--crystal-border-hover);
+  border-color: var(--crystal-border-hover);
   box-shadow: var(--crystal-highlight);
 }
 
@@ -334,7 +399,6 @@ button {
   border-radius: var(--radius-full);
 }
 
-/* Accessibility & Reduced Motion */
 :focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
