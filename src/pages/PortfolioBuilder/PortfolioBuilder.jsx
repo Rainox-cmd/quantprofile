@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Save, Trash2, Search, Check, AlertCircle } from 'lucide-react';
+import { Plus, Save, Trash2, Search, Check, AlertCircle, AlertTriangle } from 'lucide-react';
 import { usePortfolios } from '../../context/PortfolioContext';
 import {
   ASSET_UNIVERSE,
   formatCurrency,
   getAssetBySymbol,
 } from '../../data/mockData';
+import {
+  computePortfolioBudgetSummary,
+  updateHoldingByAmount,
+  updateHoldingByTargetPct,
+} from '../../calculations/portfolio';
 import { SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
 import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus';
@@ -27,46 +32,66 @@ export default function PortfolioBuilder() {
     return activePortfolio;
   }, [isNewMode, paramId, portfolios, activePortfolio]);
 
+  const initialRows = useMemo(() => {
+    if (!isNewMode && sourcePortfolio?.holdings?.length) {
+      return sourcePortfolio.holdings.map((h) => ({
+        symbol: h.symbol,
+        amount: Number(h.amount),
+      }));
+    }
+    return [
+      { symbol: 'SPY', amount: 40000 },
+      { symbol: 'AAPL', amount: 30000 },
+      { symbol: 'MSFT', amount: 30000 },
+    ];
+  }, [isNewMode, sourcePortfolio]);
+
   const [editingId, setEditingId] = useState(sourcePortfolio?.id || null);
   const [name, setName] = useState(sourcePortfolio?.name || 'New Hypothetical Portfolio');
   const [description, setDescription] = useState(
     sourcePortfolio?.description || 'Custom educational allocation.'
   );
-  const [rows, setRows] = useState(() =>
-    sourcePortfolio?.holdings
-      ? sourcePortfolio.holdings.map((h) => ({ symbol: h.symbol, amount: Number(h.amount) }))
-      : [
-          { symbol: 'SPY', amount: 40000 },
-          { symbol: 'AAPL', amount: 30000 },
-          { symbol: 'MSFT', amount: 30000 },
-        ]
+  const [rows, setRows] = useState(initialRows);
+  const [totalBudget, setTotalBudget] = useState(() =>
+    initialRows.reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0) || 100000
   );
+  const [editMode, setEditMode] = useState('amount'); // 'amount' | 'percent'
 
   const [assetQuery, setAssetQuery] = useState('');
   const [saveSuccess, setSaveSuccess] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [budgetWarning, setBudgetWarning] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Sync if user switches ?new=1 or ?id=...
+  // Sync when switching between ?new=1 and ?id=...
   useEffect(() => {
     if (isNewMode) {
+      const starter = [
+        { symbol: 'SPY', amount: 50000 },
+        { symbol: 'AAPL', amount: 50000 },
+      ];
       setEditingId(null);
       setName('New Hypothetical Portfolio');
       setDescription('Custom educational allocation.');
-      setRows([
-        { symbol: 'SPY', amount: 50000 },
-        { symbol: 'AAPL', amount: 50000 },
-      ]);
+      setRows(starter);
+      setTotalBudget(100000);
+      setBudgetWarning('');
+      setValidationError('');
+      setSaveSuccess('');
     } else if (sourcePortfolio) {
+      const nextRows = sourcePortfolio.holdings.map((h) => ({
+        symbol: h.symbol,
+        amount: Number(h.amount),
+      }));
+      const sum = nextRows.reduce((s, r) => s + Math.max(0, r.amount), 0);
       setEditingId(sourcePortfolio.id);
       setName(sourcePortfolio.name);
       setDescription(sourcePortfolio.description || '');
-      setRows(
-        sourcePortfolio.holdings.map((h) => ({
-          symbol: h.symbol,
-          amount: Number(h.amount),
-        }))
-      );
+      setRows(nextRows);
+      setTotalBudget(sum > 0 ? sum : 100000);
+      setBudgetWarning('');
+      setValidationError('');
+      setSaveSuccess('');
     }
   }, [isNewMode, sourcePortfolio?.id]);
 
@@ -77,30 +102,44 @@ export default function PortfolioBuilder() {
     if (!asset) return;
     setRows((prev) => {
       if (prev.some((r) => r.symbol === asset.symbol)) return prev;
-      return [...prev, { symbol: asset.symbol, amount: 10000 }];
+      const used = prev.reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0);
+      const avail = Math.max(0, totalBudget - used);
+      const defaultAlloc = avail > 0 ? Math.min(10000, avail) : 0;
+      return [...prev, { symbol: asset.symbol, amount: defaultAlloc }];
     });
   }, [paramAsset]);
 
-  const totalValue = useMemo(
-    () => rows.reduce((sum, r) => sum + (Number.isFinite(r.amount) ? Math.max(0, r.amount) : 0), 0),
-    [rows]
+  const budgetSummary = useMemo(
+    () => computePortfolioBudgetSummary(rows, totalBudget),
+    [rows, totalBudget]
   );
 
   const enrichedRows = useMemo(() => {
-    return rows.map((r) => {
-      const asset = getAssetBySymbol(r.symbol);
-      const recs = marketData.recordsMap?.[r.symbol] || [];
+    return budgetSummary.items.map((item) => {
+      const asset = getAssetBySymbol(item.symbol);
+      const recs = marketData.recordsMap?.[item.symbol] || [];
       const lastRec = recs[recs.length - 1];
-      const weightPct = totalValue > 0 ? (Math.max(0, r.amount) / totalValue) * 100 : 0;
       return {
-        ...r,
-        name: asset?.name || r.symbol,
+        ...item,
+        name: asset?.name || item.symbol,
         assetClass: asset?.assetClass || 'Equity',
         historicalClose: lastRec ? lastRec.close : 0,
-        weightPct,
+        weightPct: item.allocationPct,
       };
     });
-  }, [rows, totalValue, marketData.recordsMap]);
+  }, [budgetSummary.items, marketData.recordsMap]);
+
+  const donutHoldings = useMemo(() => {
+    const list = enrichedRows.filter((r) => r.weightPct > 0);
+    if (budgetSummary.remainingBudget > 0.01 && budgetSummary.availablePct > 0.05) {
+      list.push({
+        symbol: 'CASH',
+        name: 'Unallocated Budget',
+        weightPct: budgetSummary.availablePct,
+      });
+    }
+    return list;
+  }, [enrichedRows, budgetSummary.remainingBudget, budgetSummary.availablePct]);
 
   const availableAssets = useMemo(() => {
     const q = assetQuery.trim().toLowerCase();
@@ -114,55 +153,84 @@ export default function PortfolioBuilder() {
     });
   }, [assetQuery]);
 
+  const handleBudgetChange = (rawVal) => {
+    setSaveSuccess('');
+    setValidationError('');
+    setBudgetWarning('');
+    const nextBudget = Math.max(0, Number(rawVal) || 0);
+    setTotalBudget(nextBudget);
+    if (budgetSummary.allocatedAmount > nextBudget + 0.01) {
+      setBudgetWarning(
+        `Allocated amount (${formatCurrency(
+          budgetSummary.allocatedAmount
+        )}) exceeds your new budget by ${formatCurrency(
+          budgetSummary.allocatedAmount - nextBudget
+        )}. Increase the budget or reduce an asset.`
+      );
+    }
+  };
+
   const handleAddAsset = (symbol) => {
     setValidationError('');
     setSaveSuccess('');
+    setBudgetWarning('');
     if (rows.some((r) => r.symbol === symbol)) return;
-    setRows((prev) => [...prev, { symbol, amount: 10000 }]);
+
+    const avail = Math.max(0, budgetSummary.remainingBudget);
+    const initialAmt = avail > 0 ? Math.min(10000, avail) : 0;
+    setRows((prev) => [...prev, { symbol, amount: initialAmt }]);
+    if (avail <= 0) {
+      setBudgetWarning(
+        `${symbol} was added with $0 because 100% of your budget is already allocated. Reduce another asset or increase your total budget to fund it.`
+      );
+    }
   };
 
   const handleRemoveAsset = (symbol) => {
     setValidationError('');
     setSaveSuccess('');
+    setBudgetWarning('');
     setRows((prev) => prev.filter((r) => r.symbol !== symbol));
   };
 
   const handleAmountChange = (symbol, rawValue) => {
     setValidationError('');
     setSaveSuccess('');
-    const num = rawValue === '' ? 0 : Number(rawValue);
-    setRows((prev) =>
-      prev.map((r) => (r.symbol === symbol ? { ...r, amount: Number.isNaN(num) ? 0 : num } : r))
-    );
+    const res = updateHoldingByAmount(rows, symbol, rawValue, totalBudget);
+    setRows(res.holdings);
+    if (res.exceedsBudget) {
+      setBudgetWarning(
+        `${symbol} cannot exceed the remaining budget. Capped at ${formatCurrency(
+          res.maxForAsset
+        )} (exceeded by ${formatCurrency(res.excessAmount)}).`
+      );
+    } else {
+      setBudgetWarning('');
+    }
   };
 
   const handleWeightChange = (symbol, rawPct) => {
     setValidationError('');
     setSaveSuccess('');
-    const pct = Math.max(0, Math.min(100, Number(rawPct) || 0));
-    const baseTotal = totalValue > 0 ? totalValue : 100000;
-    const otherTotal = rows
-      .filter((r) => r.symbol !== symbol)
-      .reduce((s, r) => s + Math.max(0, r.amount), 0);
-
-    const newAmount = Math.round((pct / 100) * baseTotal);
-    const remainingTarget = Math.max(0, baseTotal - newAmount);
-
-    setRows((prev) =>
-      prev.map((r) => {
-        if (r.symbol === symbol) return { ...r, amount: newAmount };
-        if (otherTotal <= 0) return r;
-        const scaled = Math.round((Math.max(0, r.amount) / otherTotal) * remainingTarget);
-        return { ...r, amount: scaled };
-      })
-    );
+    const res = updateHoldingByTargetPct(rows, symbol, rawPct, totalBudget);
+    setRows(res.holdings);
+    if (res.exceedsBudget) {
+      setBudgetWarning(
+        `${symbol} target allocation cannot exceed ${res.maxPctForAsset.toFixed(
+          1
+        )}% (${formatCurrency(res.maxForAsset)}) without exceeding 100% of your portfolio budget.`
+      );
+    } else {
+      setBudgetWarning('');
+    }
   };
 
   const handleEqualWeight = () => {
-    if (!rows.length) return;
-    const baseTotal = totalValue > 0 ? totalValue : 100000;
-    const each = Math.round(baseTotal / rows.length);
+    if (!rows.length || totalBudget <= 0) return;
+    const each = Math.floor((totalBudget / rows.length) * 100) / 100;
     setRows((prev) => prev.map((r) => ({ ...r, amount: each })));
+    setBudgetWarning('');
+    setValidationError('');
     setSaveSuccess('');
   };
 
@@ -175,14 +243,27 @@ export default function PortfolioBuilder() {
       setValidationError('Portfolio name is required.');
       return;
     }
+    if (totalBudget <= 0) {
+      setValidationError('Total portfolio budget must be greater than $0.');
+      return;
+    }
     if (rows.length === 0) {
       setValidationError('Add at least one historical asset to save the portfolio.');
       return;
     }
-    if (rows.some((r) => !Number.isFinite(r.amount) || r.amount <= 0)) {
-      setValidationError('Every holding must have a positive hypothetical investment amount.');
+    if (budgetSummary.isOverBudget) {
+      setValidationError(
+        'Total allocated amount exceeds your portfolio budget. Adjust holdings or increase the budget before saving.'
+      );
       return;
     }
+    const fundedRows = enrichedRows.filter((r) => r.amount > 0);
+    if (fundedRows.length === 0) {
+      setValidationError('Allocate a positive amount to at least one asset before saving.');
+      return;
+    }
+
+    const totalAllocated = fundedRows.reduce((s, r) => s + r.amount, 0);
 
     setSaving(true);
     try {
@@ -191,10 +272,10 @@ export default function PortfolioBuilder() {
         name: name.trim(),
         description: description.trim(),
         isSample: false,
-        holdings: enrichedRows.map((r) => ({
+        holdings: fundedRows.map((r) => ({
           symbol: r.symbol,
           amount: Math.round(r.amount),
-          targetPct: Number(r.weightPct.toFixed(1)),
+          targetPct: Number(((r.amount / totalAllocated) * 100).toFixed(1)),
         })),
       });
 
@@ -211,6 +292,12 @@ export default function PortfolioBuilder() {
     return <PortfolioLoadingState />;
   }
 
+  const progressColor = budgetSummary.isOverBudget
+    ? 'var(--color-negative)'
+    : budgetSummary.isComplete
+    ? 'var(--color-positive)'
+    : 'var(--accent-primary)';
+
   return (
     <form onSubmit={handleSave}>
       <div className="page-header">
@@ -220,7 +307,7 @@ export default function PortfolioBuilder() {
             <SampleDataBadge />
           </div>
           <p className="page-subtitle">
-            Construct or modify hypothetical portfolios using historical market instruments (2015–2017)
+            Set your portfolio budget and allocate by dollar amount or target percentage (2015–2017 dataset)
           </p>
         </div>
 
@@ -229,11 +316,15 @@ export default function PortfolioBuilder() {
             type="button"
             className="btn btn-secondary"
             onClick={handleEqualWeight}
-            disabled={rows.length < 2}
+            disabled={rows.length < 2 || totalBudget <= 0}
           >
-            Equal Weight
+            Equal Weight (100%)
           </button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={saving || budgetSummary.isOverBudget}
+          >
             <Save size={15} />
             {saving ? 'Saving...' : 'Save Portfolio'}
           </button>
@@ -241,6 +332,130 @@ export default function PortfolioBuilder() {
       </div>
 
       <MarketDataErrorBanner />
+
+      {/* Persistent Portfolio Budget Summary */}
+      <section className="glass-icy card-pad" style={{ marginBottom: 20 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+            gap: 16,
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <label
+              htmlFor="pf-total-budget"
+              style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-secondary)' }}
+            >
+              Total Portfolio Budget ($)
+            </label>
+            <input
+              id="pf-total-budget"
+              type="number"
+              min="100"
+              step="1000"
+              className="input num"
+              style={{ fontWeight: 600, fontSize: 14 }}
+              value={totalBudget}
+              onChange={(e) => handleBudgetChange(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <div className="text-muted" style={{ fontSize: 11.5 }}>
+              Allocated Amount
+            </div>
+            <div className="num" style={{ fontSize: 18, fontWeight: 600 }}>
+              {formatCurrency(budgetSummary.allocatedAmount)}
+            </div>
+            <div className="text-secondary num" style={{ fontSize: 11.5 }}>
+              {budgetSummary.allocatedPct.toFixed(1)}% of budget used
+            </div>
+          </div>
+
+          <div>
+            <div className="text-muted" style={{ fontSize: 11.5 }}>
+              Remaining Unallocated
+            </div>
+            <div
+              className={`num ${
+                budgetSummary.isOverBudget
+                  ? 'text-negative'
+                  : budgetSummary.isComplete
+                  ? 'text-positive'
+                  : ''
+              }`}
+              style={{ fontSize: 18, fontWeight: 600 }}
+            >
+              {formatCurrency(budgetSummary.remainingBudget)}
+            </div>
+            <div className="text-secondary num" style={{ fontSize: 11.5 }}>
+              {budgetSummary.availablePct.toFixed(1)}% available to allocate
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
+              <span className="text-secondary">Budget Progress</span>
+              <span className="num" style={{ fontWeight: 600 }}>
+                {budgetSummary.allocatedPct.toFixed(1)}% / 100%
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={Math.min(100, Math.round(budgetSummary.allocatedPct))}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              style={{
+                height: 8,
+                borderRadius: 'var(--radius-full)',
+                backgroundColor: 'var(--glass-input-bg)',
+                border: '1px solid var(--crystal-border)',
+                overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  width: `${Math.min(100, Math.max(0, budgetSummary.allocatedPct))}%`,
+                  height: '100%',
+                  backgroundColor: progressColor,
+                  borderRadius: 'var(--radius-full)',
+                  transition: 'width var(--transition-fast)',
+                }}
+              />
+            </div>
+            <div className="text-muted" style={{ fontSize: 11 }}>
+              {budgetSummary.isComplete
+                ? '100% of portfolio budget allocated.'
+                : budgetSummary.isOverBudget
+                ? 'Over budget — reduce an asset or raise budget.'
+                : 'Unused budget may remain unallocated.'}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {budgetWarning && (
+        <div
+          className="surface-card"
+          role="alert"
+          style={{
+            padding: '10px 14px',
+            marginBottom: 14,
+            borderColor: 'var(--color-warning)',
+            backgroundColor: 'var(--color-warning-muted)',
+            color: 'var(--color-warning)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 13,
+          }}
+        >
+          <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+          <span>{budgetWarning}</span>
+        </div>
+      )}
 
       {validationError && (
         <div
@@ -258,7 +473,7 @@ export default function PortfolioBuilder() {
             fontSize: 13,
           }}
         >
-          <AlertCircle size={15} />
+          <AlertCircle size={15} style={{ flexShrink: 0 }} />
           <span>{validationError}</span>
         </div>
       )}
@@ -296,7 +511,7 @@ export default function PortfolioBuilder() {
 
       <div className="grid-asymmetric-main">
         {/* Left: Metadata + Holdings Table */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div className="surface-card card-pad">
             <div className="grid-2-col">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -345,18 +560,29 @@ export default function PortfolioBuilder() {
           <div className="surface-card-dense card-pad">
             <div className="card-header">
               <div>
-                <h2 className="card-title">Hypothetical Holdings ({rows.length})</h2>
+                <h2 className="card-title">Asset Allocations ({rows.length})</h2>
                 <p className="card-subtitle">
-                  Edit investment amounts or adjust allocation percentages directly
+                  {editMode === 'amount'
+                    ? 'Enter dollar amounts — percentages update automatically from your budget'
+                    : 'Enter target percentages — dollar amounts update automatically from your budget'}
                 </p>
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div className="text-muted" style={{ fontSize: 11 }}>
-                  Total Value
-                </div>
-                <div className="num" style={{ fontSize: 17, fontWeight: 600 }}>
-                  {formatCurrency(totalValue)}
-                </div>
+
+              <div className="segmented-control" role="group" aria-label="Allocation editing mode">
+                <button
+                  type="button"
+                  className={`segmented-btn ${editMode === 'amount' ? 'active' : ''}`}
+                  onClick={() => setEditMode('amount')}
+                >
+                  Investment Amount ($)
+                </button>
+                <button
+                  type="button"
+                  className={`segmented-btn ${editMode === 'percent' ? 'active' : ''}`}
+                  onClick={() => setEditMode('percent')}
+                >
+                  Target Allocation (%)
+                </button>
               </div>
             </div>
 
@@ -366,22 +592,22 @@ export default function PortfolioBuilder() {
                   padding: '36px 16px',
                   textAlign: 'center',
                   color: 'var(--text-muted)',
-                  border: '1px dashed var(--border-subtle)',
+                  border: '1px dashed var(--crystal-border)',
                   borderRadius: 'var(--radius-sm)',
                 }}
               >
-                No assets in this portfolio yet. Add instruments from the Sample Asset Universe panel.
+                No assets in this portfolio yet. Add instruments from the panel on the right.
               </div>
             ) : (
               <div className="table-scroll">
                 <table className="qf-table">
                   <thead>
                     <tr>
-                      <th>Symbol</th>
-                      <th>Asset Name</th>
+                      <th>Asset</th>
                       <th className="text-right">Hist. Close (2017-11-10)</th>
                       <th className="text-right">Investment ($)</th>
                       <th className="text-right">Allocation (%)</th>
+                      <th className="text-right">Max Available</th>
                       <th className="text-right">Action</th>
                     </tr>
                   </thead>
@@ -389,46 +615,66 @@ export default function PortfolioBuilder() {
                     {enrichedRows.map((row) => (
                       <tr key={row.symbol}>
                         <td>
-                          <span
-                            className="mono"
-                            style={{ fontWeight: 600, color: 'var(--accent-primary)' }}
-                          >
-                            {row.symbol}
-                          </span>
-                        </td>
-                        <td>
-                          <div style={{ fontSize: 12.5 }}>{row.name}</div>
-                          <div className="text-muted" style={{ fontSize: 11 }}>
-                            {row.assetClass}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span
+                              className="mono"
+                              style={{ fontWeight: 600, color: 'var(--accent-primary)' }}
+                            >
+                              {row.symbol}
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 12.5 }}>{row.name}</div>
+                              <div className="text-muted" style={{ fontSize: 11 }}>
+                                {row.assetClass}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="text-right num">
                           {row.historicalClose > 0 ? formatCurrency(row.historicalClose) : '—'}
                         </td>
                         <td className="text-right">
-                          <input
-                            type="number"
-                            min="0"
-                            step="500"
-                            className={`input num ${row.amount <= 0 ? 'input-error' : ''}`}
-                            style={{ width: 118, textAlign: 'right', height: 30 }}
-                            value={row.amount}
-                            onChange={(e) => handleAmountChange(row.symbol, e.target.value)}
-                            aria-label={`${row.symbol} investment amount`}
-                          />
+                          {editMode === 'amount' ? (
+                            <input
+                              type="number"
+                              min="0"
+                              max={row.maxAllowedAmount}
+                              step="500"
+                              className="input num"
+                              style={{ width: 122, textAlign: 'right', height: 30 }}
+                              value={row.amount}
+                              onChange={(e) => handleAmountChange(row.symbol, e.target.value)}
+                              aria-label={`${row.symbol} investment amount`}
+                            />
+                          ) : (
+                            <span className="num" style={{ fontWeight: 500 }}>
+                              {formatCurrency(row.amount)}
+                            </span>
+                          )}
                         </td>
                         <td className="text-right">
-                          <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.5"
-                            className="input num"
-                            style={{ width: 82, textAlign: 'right', height: 30 }}
-                            value={Number(row.weightPct.toFixed(1))}
-                            onChange={(e) => handleWeightChange(row.symbol, e.target.value)}
-                            aria-label={`${row.symbol} allocation percentage`}
-                          />
+                          {editMode === 'percent' ? (
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.5"
+                              className="input num"
+                              style={{ width: 84, textAlign: 'right', height: 30 }}
+                              value={row.allocationPct}
+                              onChange={(e) => handleWeightChange(row.symbol, e.target.value)}
+                              aria-label={`${row.symbol} target allocation percentage`}
+                            />
+                          ) : (
+                            <span className="num" style={{ fontWeight: 600 }}>
+                              {row.allocationPct.toFixed(1)}%
+                            </span>
+                          )}
+                        </td>
+                        <td className="text-right num text-muted" style={{ fontSize: 11.5 }}>
+                          {row.maxAdditional > 0
+                            ? `+${formatCurrency(row.maxAdditional)}`
+                            : 'Budget full'}
                         </td>
                         <td className="text-right">
                           <button
@@ -450,11 +696,11 @@ export default function PortfolioBuilder() {
         </div>
 
         {/* Right: Asset Universe Search + Live Allocation Donut */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <div className="surface-card card-pad">
             <div className="card-header" style={{ marginBottom: 10 }}>
               <div>
-                <h2 className="card-title">Add Sample Assets</h2>
+                <h2 className="card-title">Add Historical Assets</h2>
                 <p className="card-subtitle">Select instruments to include</p>
               </div>
             </div>
@@ -545,15 +791,15 @@ export default function PortfolioBuilder() {
           <div className="surface-card card-pad">
             <div className="card-header">
               <div>
-                <h2 className="card-title">Allocation Distribution</h2>
-                <p className="card-subtitle">Live weight preview</p>
+                <h2 className="card-title">Live Budget Allocation</h2>
+                <p className="card-subtitle">Share of total portfolio budget</p>
               </div>
             </div>
-            {enrichedRows.length > 0 ? (
-              <AllocationDonutChart holdings={enrichedRows} height={180} />
+            {donutHoldings.length > 0 ? (
+              <AllocationDonutChart holdings={donutHoldings} height={185} />
             ) : (
               <div className="text-muted" style={{ fontSize: 12.5, padding: '16px 0' }}>
-                Add assets to view allocation breakdown.
+                Add and fund assets to view allocation breakdown.
               </div>
             )}
           </div>

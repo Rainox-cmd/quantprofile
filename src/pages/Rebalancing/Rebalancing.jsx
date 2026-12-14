@@ -9,14 +9,18 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { RotateCcw, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { usePortfolios } from '../../context/PortfolioContext';
 import {
+  DATE_RANGES,
   formatCurrency,
   getEnrichedHoldings,
   getPortfolioTotalValue,
 } from '../../data/mockData';
-import { computeRebalancingPlan } from '../../calculations/portfolio';
+import {
+  computeRebalancingPlan,
+  computeSimulatedHoldingValues,
+} from '../../calculations/portfolio';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
 import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus';
@@ -24,11 +28,19 @@ import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Rebalancing() {
   const { activePortfolio, portfoliosLoading, savePortfolio, logActivity, marketData } = usePortfolios();
+  const [rangeId, setRangeId] = useState('1Y');
+  const selectedRange = DATE_RANGES.find((r) => r.id === rangeId) || DATE_RANGES[2];
+
   const holdings = useMemo(
     () => getEnrichedHoldings(activePortfolio, marketData.recordsMap),
     [activePortfolio, marketData.recordsMap]
   );
-  const totalValue = useMemo(() => getPortfolioTotalValue(activePortfolio), [activePortfolio]);
+  const initialTotal = useMemo(() => getPortfolioTotalValue(activePortfolio), [activePortfolio]);
+
+  const { valuesMap, totalCurrentValue } = useMemo(
+    () => computeSimulatedHoldingValues(holdings, marketData.recordsMap, selectedRange.months),
+    [holdings, marketData.recordsMap, selectedRange.months]
+  );
 
   const [targets, setTargets] = useState({});
   const [appliedMsg, setAppliedMsg] = useState('');
@@ -47,9 +59,11 @@ export default function Rebalancing() {
     setAppliedMsg('');
   }, [activePortfolio?.id, activePortfolio?.updatedAt, holdingsSignature]);
 
-  const { rows, targetSum, isBalanced } = useMemo(
-    () => computeRebalancingPlan(holdings, targets, totalValue),
-    [holdings, targets, totalValue]
+  const effectiveTotal = totalCurrentValue > 0 ? totalCurrentValue : initialTotal;
+
+  const { rows, targetSum, isBalanced, hasDrift } = useMemo(
+    () => computeRebalancingPlan(holdings, targets, effectiveTotal, valuesMap),
+    [holdings, targets, effectiveTotal, valuesMap]
   );
 
   const handleTargetChange = (symbol, val) => {
@@ -68,10 +82,10 @@ export default function Rebalancing() {
     setAppliedMsg('');
   };
 
-  const handleResetToCurrent = () => {
+  const handleResetToActual = () => {
     const next = {};
-    holdings.forEach((h) => {
-      next[h.symbol] = Number(h.weightPct.toFixed(1));
+    rows.forEach((r) => {
+      next[r.symbol] = Number(r.currentPct.toFixed(1));
     });
     setTargets(next);
     setAppliedMsg('');
@@ -92,10 +106,12 @@ export default function Rebalancing() {
       });
       logActivity(
         'Simulated Rebalance Applied',
-        'Updated hypothetical weights in Firestore',
+        `Restored target weights (${selectedRange.label} drift)`,
         activePortfolio.name
       );
-      setAppliedMsg('Simulated rebalance saved to your Cloud Firestore portfolio.');
+      setAppliedMsg(
+        'Simulated rebalance saved to your Cloud Firestore portfolio (no real trades executed).'
+      );
     } catch (err) {
       setAppliedMsg(err?.message || 'Unable to save simulated rebalance.');
     } finally {
@@ -120,24 +136,74 @@ export default function Rebalancing() {
             <SampleDataBadge />
           </div>
           <p className="page-subtitle">
-            Simulated weight adjustments only — no real trading or order execution
+            Compare actual simulated weights against your target allocation — simulation only, no real trading
           </p>
         </div>
 
         <div className="page-actions">
           <PortfolioSelector label="Portfolio" />
-          <button type="button" className="btn btn-secondary" onClick={handleResetToCurrent}>
+          <div className="segmented-control" role="group" aria-label="Drift simulation window">
+            {DATE_RANGES.map((range) => (
+              <button
+                key={range.id}
+                type="button"
+                className={`segmented-btn ${rangeId === range.id ? 'active' : ''}`}
+                onClick={() => setRangeId(range.id)}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn btn-secondary" onClick={handleResetToActual}>
             <RotateCcw size={14} />
-            Reset to Current
+            Match Actual
           </button>
         </div>
       </div>
 
       <MarketDataErrorBanner />
 
+      {/* Beginner-Friendly Rebalancing Guide */}
+      <section className="glass-clear card-pad" style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <Info size={16} color="var(--accent-primary)" style={{ flexShrink: 0, marginTop: 2 }} />
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+              gap: 12,
+              width: '100%',
+              fontSize: 12.5,
+            }}
+          >
+            <div>
+              <strong>Target Allocation:</strong>{' '}
+              <span className="text-secondary">Your intended percentage per asset.</span>
+            </div>
+            <div>
+              <strong>Actual Allocation:</strong>{' '}
+              <span className="text-secondary">
+                Current share after {selectedRange.label} simulated price moves.
+              </span>
+            </div>
+            <div>
+              <strong>Allocation Drift:</strong>{' '}
+              <span className="text-secondary">Actual % minus Target % (over/underweight).</span>
+            </div>
+            <div>
+              <strong>Simulated Adjustment:</strong>{' '}
+              <span className="text-secondary">
+                Hypothetical addition or reduction to restore target weights.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {!isBalanced && (
         <div
           className="surface-card"
+          role="alert"
           style={{
             padding: '10px 14px',
             marginBottom: 14,
@@ -189,9 +255,12 @@ export default function Rebalancing() {
         <div className="surface-card-dense card-pad">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Target Weight & Adjustment Calculator</h2>
+              <h2 className="card-title">Rebalancing Plan ({selectedRange.label} Simulated Drift)</h2>
               <p className="card-subtitle">
-                Total Portfolio Value: <strong className="num">{formatCurrency(totalValue)}</strong>
+                Initial Capital: <strong className="num">{formatCurrency(initialTotal)}</strong> ·
+                Current Simulated Value:{' '}
+                <strong className="num">{formatCurrency(effectiveTotal)}</strong>
+                {!hasDrift && isBalanced ? ' · Portfolio is currently on target' : ''}
               </p>
             </div>
             <button
@@ -209,10 +278,11 @@ export default function Rebalancing() {
               <thead>
                 <tr>
                   <th>Asset</th>
-                  <th className="text-right">Current %</th>
+                  <th className="text-right">Current Value</th>
+                  <th className="text-right">Actual %</th>
                   <th className="text-right">Target %</th>
                   <th className="text-right">Drift</th>
-                  <th className="text-right">Sim. Adjustment ($)</th>
+                  <th className="text-right">Adjustment ($)</th>
                   <th className="text-right">Action</th>
                 </tr>
               </thead>
@@ -230,6 +300,7 @@ export default function Rebalancing() {
                         {r.name}
                       </span>
                     </td>
+                    <td className="text-right num">{formatCurrency(r.currentValue)}</td>
                     <td className="text-right num">{r.currentPct.toFixed(1)}%</td>
                     <td className="text-right">
                       <input
@@ -246,10 +317,10 @@ export default function Rebalancing() {
                     </td>
                     <td
                       className={`text-right num ${
-                        r.diffPct > 0.1
-                          ? 'text-positive'
-                          : r.diffPct < -0.1
-                          ? 'text-negative'
+                        r.diffPct > 0.15
+                          ? 'text-warning'
+                          : r.diffPct < -0.15
+                          ? 'text-secondary'
                           : 'text-muted'
                       }`}
                     >
@@ -265,6 +336,7 @@ export default function Rebalancing() {
                           : 'text-muted'
                       }`}
                       style={{ fontWeight: 500 }}
+                      title={r.directionText}
                     >
                       {r.adjustmentAmount > 0 ? '+' : ''}
                       {formatCurrency(r.adjustmentAmount)}
@@ -272,9 +344,9 @@ export default function Rebalancing() {
                     <td className="text-right">
                       <span
                         className={`badge ${
-                          r.action.startsWith('Buy')
+                          r.action.startsWith('Add')
                             ? 'badge-positive'
-                            : r.action.startsWith('Sell')
+                            : r.action.startsWith('Reduce')
                             ? 'badge-negative'
                             : 'badge-neutral'
                         }`}
@@ -289,12 +361,12 @@ export default function Rebalancing() {
           </div>
         </div>
 
-        {/* Visual Comparison Chart */}
+        {/* Before & After Allocation Chart */}
         <div className="surface-card card-pad">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Current vs. Target Weights</h2>
-              <p className="card-subtitle">Visual allocation comparison (%)</p>
+              <h2 className="card-title">Before vs. After Allocation</h2>
+              <p className="card-subtitle">Actual (drifted) vs. Target weights (%)</p>
             </div>
           </div>
 
@@ -318,7 +390,7 @@ export default function Rebalancing() {
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar
                   dataKey="currentPct"
-                  name="Current %"
+                  name="Actual (Before) %"
                   fill="var(--chart-2)"
                   radius={[3, 3, 0, 0]}
                   activeBar={false}
@@ -326,7 +398,7 @@ export default function Rebalancing() {
                 />
                 <Bar
                   dataKey="targetPct"
-                  name="Target %"
+                  name="Target (After) %"
                   fill="var(--chart-1)"
                   radius={[3, 3, 0, 0]}
                   activeBar={false}
