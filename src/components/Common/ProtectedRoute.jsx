@@ -13,12 +13,11 @@ export default function ProtectedRoute() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: 'var(--bg-main)',
           color: 'var(--text-secondary)',
           fontSize: 13.5,
         }}
       >
-        <div className="surface-card card-pad" style={{ padding: '18px 24px' }}>
+        <div className="glass-panel card-pad" style={{ padding: '18px 24px' }}>
           Verifying authentication session...
         </div>
       </div>

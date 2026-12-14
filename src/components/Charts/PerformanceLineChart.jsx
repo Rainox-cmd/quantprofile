@@ -7,6 +7,7 @@ import {
   CartesianGrid,
   Tooltip,
   ReferenceLine,
+  Legend,
 } from 'recharts';
 import ChartTooltip from './ChartTooltip';
 
@@ -20,18 +21,19 @@ export default function PerformanceLineChart({
   return (
     <div style={{ width: '100%', height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
           <defs>
-            <linearGradient id="qfPortfolioArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.26} />
-              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.01} />
+            <linearGradient id="qfCrystalArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.32} />
+              <stop offset="65%" stopColor="var(--chart-2)" stopOpacity={0.09} />
+              <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0.0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
           <XAxis
             dataKey="date"
             tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
-            axisLine={{ stroke: 'var(--border-subtle)' }}
+            axisLine={{ stroke: 'var(--crystal-border)' }}
             tickLine={false}
             minTickGap={36}
           />
@@ -41,8 +43,9 @@ export default function PerformanceLineChart({
             tickLine={false}
             tickFormatter={(v) => `${v}%`}
           />
-          <ReferenceLine y={0} stroke="var(--border-strong)" strokeDasharray="2 2" />
+          <ReferenceLine y={0} stroke="var(--crystal-border-strong)" strokeDasharray="3 3" />
           <Tooltip content={<ChartTooltip suffix="%" />} />
+          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
           {showBenchmark && (
             <Area
               type="monotone"
@@ -61,8 +64,8 @@ export default function PerformanceLineChart({
             name={portfolioLabel}
             stroke="var(--chart-1)"
             strokeWidth={2.2}
-            fill="url(#qfPortfolioArea)"
-            activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--chart-1)' }}
+            fill="url(#qfCrystalArea)"
+            activeDot={{ r: 4.5, strokeWidth: 2, stroke: 'var(--bg-main)', fill: 'var(--chart-1)' }}
             isAnimationActive={false}
           />
         </AreaChart>

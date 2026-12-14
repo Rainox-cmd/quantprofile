@@ -66,7 +66,6 @@ export default function LoginPage() {
     <div
       style={{
         minHeight: '100vh',
-        backgroundColor: 'var(--bg-main)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -75,13 +74,14 @@ export default function LoginPage() {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div
+            <div
             style={{
-              width: 32,
-              height: 32,
+              width: 34,
+              height: 34,
               borderRadius: 'var(--radius-sm)',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
+              background: 'var(--glass-secondary-bg)',
+              border: '1px solid var(--crystal-border-strong)',
+              boxShadow: 'var(--crystal-highlight-strong)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -110,8 +110,8 @@ export default function LoginPage() {
         <ThemeToggle />
       </div>
 
-      <div style={{ width: '100%', maxWidth: 410, margin: '32px auto' }}>
-        <div className="surface-card card-pad" style={{ padding: '24px 26px' }}>
+      <div style={{ width: '100%', maxWidth: 416, margin: '32px auto' }}>
+        <div className="glass-panel card-pad" style={{ padding: '26px 28px' }}>
           <div style={{ marginBottom: 18 }}>
             <div
               style={{

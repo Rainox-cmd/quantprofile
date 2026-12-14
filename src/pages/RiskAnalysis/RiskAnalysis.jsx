@@ -25,18 +25,38 @@ import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 function getCorrelationCellStyle(corr) {
   if (corr >= 0.99) {
-    return { backgroundColor: 'var(--bg-surface-secondary)', color: 'var(--text-muted)' };
+    return {
+      backgroundColor: 'var(--glass-secondary-bg)',
+      color: 'var(--text-muted)',
+      border: '1px solid var(--crystal-border)',
+    };
   }
   if (corr >= 0.6) {
-    return { backgroundColor: 'rgba(89, 184, 197, 0.24)', color: 'var(--text-primary)' };
+    return {
+      backgroundColor: 'rgba(99, 210, 227, 0.24)',
+      color: 'var(--text-primary)',
+      border: '1px solid rgba(99, 210, 227, 0.28)',
+    };
   }
   if (corr >= 0.2) {
-    return { backgroundColor: 'rgba(89, 184, 197, 0.11)', color: 'var(--text-primary)' };
+    return {
+      backgroundColor: 'rgba(131, 197, 223, 0.13)',
+      color: 'var(--text-primary)',
+      border: '1px solid var(--crystal-border)',
+    };
   }
   if (corr <= -0.15) {
-    return { backgroundColor: 'var(--color-positive-muted)', color: 'var(--color-positive)' };
+    return {
+      backgroundColor: 'var(--color-positive-muted)',
+      color: 'var(--color-positive)',
+      border: '1px solid rgba(84, 209, 161, 0.25)',
+    };
   }
-  return { backgroundColor: 'transparent', color: 'var(--text-secondary)' };
+  return {
+    backgroundColor: 'transparent',
+    color: 'var(--text-secondary)',
+    border: '1px solid transparent',
+  };
 }
 
 export default function RiskAnalysis() {
@@ -164,11 +184,11 @@ export default function RiskAnalysis() {
                     <stop offset="100%" stopColor="var(--color-negative)" stopOpacity={0.28} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
-                  axisLine={{ stroke: 'var(--border-subtle)' }}
+                  axisLine={{ stroke: 'var(--crystal-border)' }}
                   tickLine={false}
                   minTickGap={34}
                 />
@@ -179,7 +199,7 @@ export default function RiskAnalysis() {
                   tickFormatter={(v) => `${v}%`}
                   domain={['auto', 0]}
                 />
-                <ReferenceLine y={0} stroke="var(--border-strong)" />
+                <ReferenceLine y={0} stroke="var(--crystal-border-strong)" />
                 <Tooltip content={<ChartTooltip suffix="%" />} />
                 <Area
                   type="monotone"
@@ -267,7 +287,7 @@ export default function RiskAnalysis() {
       </section>
 
       {/* Correlation Matrix */}
-      <section className="surface-card card-pad">
+      <section className="surface-card-dense card-pad">
         <div className="card-header">
           <div>
             <h2 className="card-title">Asset Correlation Matrix ({selectedRange.label})</h2>

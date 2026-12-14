@@ -186,7 +186,7 @@ export default function Rebalancing() {
 
       <div className="grid-asymmetric-main">
         {/* Rebalance Table */}
-        <div className="surface-card card-pad">
+        <div className="surface-card-dense card-pad">
           <div className="card-header">
             <div>
               <h2 className="card-title">Target Weight & Adjustment Calculator</h2>
@@ -301,11 +301,11 @@ export default function Rebalancing() {
           <div style={{ width: '100%', height: 290 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={rows} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
                 <XAxis
                   dataKey="symbol"
                   tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
-                  axisLine={{ stroke: 'var(--border-subtle)' }}
+                  axisLine={{ stroke: 'var(--crystal-border)' }}
                   tickLine={false}
                 />
                 <YAxis

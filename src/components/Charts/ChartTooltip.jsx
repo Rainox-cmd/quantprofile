@@ -5,8 +5,8 @@ export default function ChartTooltip({ active, payload, label, suffix = '%', for
     <div
       className="glass-panel"
       style={{
-        padding: '8px 11px',
-        minWidth: 155,
+        padding: '9px 12px',
+        minWidth: 165,
         fontSize: 12,
       }}
     >
@@ -16,17 +16,19 @@ export default function ChartTooltip({ active, payload, label, suffix = '%', for
           style={{
             fontSize: 11,
             color: 'var(--text-muted)',
-            marginBottom: 5,
-            borderBottom: '1px solid var(--border-subtle)',
+            marginBottom: 6,
+            borderBottom: '1px solid var(--crystal-border)',
             paddingBottom: 4,
           }}
         >
           {label}
         </div>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {payload.map((entry) => {
-          const val = formatter ? formatter(entry.value, entry) : `${entry.value > 0 && suffix === '%' ? '+' : ''}${entry.value}${suffix}`;
+          const val = formatter
+            ? formatter(entry.value, entry)
+            : `${entry.value > 0 && suffix === '%' ? '+' : ''}${entry.value}${suffix}`;
           return (
             <div
               key={entry.dataKey}
@@ -37,13 +39,21 @@ export default function ChartTooltip({ active, payload, label, suffix = '%', for
                 gap: 14,
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--text-secondary)' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 <span
                   style={{
                     width: 8,
                     height: 8,
                     borderRadius: '50%',
                     backgroundColor: entry.color,
+                    border: '1px solid rgba(255,255,255,0.3)',
                     display: 'inline-block',
                   }}
                 />

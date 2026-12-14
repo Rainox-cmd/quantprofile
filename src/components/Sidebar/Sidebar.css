@@ -4,8 +4,11 @@
   left: 0;
   bottom: 0;
   width: var(--sidebar-width);
-  background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  background: var(--glass-sidebar-bg);
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  border-right: 1px solid var(--crystal-border);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   z-index: 40;
@@ -23,7 +26,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 14px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--crystal-border);
 }
 
 .brand-link {
@@ -34,11 +37,12 @@
 }
 
 .brand-mark {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-secondary-bg);
+  border: 1px solid var(--crystal-border-strong);
+  box-shadow: var(--crystal-highlight-strong);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +56,7 @@
 }
 
 .brand-name {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -96,7 +100,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .nav-item {
@@ -107,10 +111,12 @@
   height: 36px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), box-shadow var(--transition-fast);
   white-space: nowrap;
 }
 
@@ -120,23 +126,26 @@
 }
 
 .nav-item:hover {
-  background-color: var(--bg-surface-hover);
+  background: var(--glass-hover-bg);
+  border-color: var(--crystal-border);
   color: var(--text-primary);
 }
 
 .nav-item.is-active {
-  background-color: var(--accent-primary-muted);
+  background: var(--accent-primary-muted);
+  border-color: var(--crystal-border-hover);
+  box-shadow: var(--crystal-highlight);
   color: var(--accent-primary);
 }
 
 .nav-item.is-active::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: -1px;
   top: 7px;
   bottom: 7px;
   width: 3px;
-  border-radius: 0 2px 2px 0;
+  border-radius: 0 3px 3px 0;
   background-color: var(--accent-primary);
 }
 
@@ -151,7 +160,7 @@
 
 .sidebar-footer {
   padding: 10px;
-  border-top: 1px solid var(--border-subtle);
+  border-top: 1px solid var(--crystal-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -161,10 +170,11 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-secondary-bg);
+  border: 1px solid var(--crystal-border);
+  box-shadow: var(--crystal-highlight);
   font-size: 11px;
   color: var(--text-secondary);
 }
@@ -185,14 +195,17 @@
   height: 32px;
   width: 100%;
   border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .collapse-btn:hover {
-  background-color: var(--bg-surface-hover);
+  background: var(--glass-hover-bg);
+  border-color: var(--crystal-border);
   color: var(--text-primary);
 }
 
@@ -204,7 +217,7 @@
   .qf-sidebar {
     transform: translateX(-100%);
     width: var(--sidebar-width) !important;
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--shadow-lg);
   }
 
   .qf-sidebar.is-mobile-open {
@@ -223,8 +236,9 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(6, 12, 20, 0.55);
-    backdrop-filter: blur(4px);
+    background: rgba(4, 10, 18, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     z-index: 35;
   }
 }

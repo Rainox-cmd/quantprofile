@@ -210,7 +210,7 @@ export default function Dashboard() {
 
       {/* Secondary Asymmetric Section: Holdings Performance Table + Overview & Activity */}
       <section className="grid-asymmetric-secondary">
-        <div className="surface-card card-pad">
+        <div className="surface-card-dense card-pad">
           <div className="card-header">
             <div>
               <h2 className="card-title">Historical Asset Summary (as of 2017-11-10)</h2>

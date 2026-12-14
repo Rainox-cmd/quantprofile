@@ -342,7 +342,7 @@ export default function PortfolioBuilder() {
             </div>
           </div>
 
-          <div className="surface-card card-pad">
+          <div className="surface-card-dense card-pad">
             <div className="card-header">
               <div>
                 <h2 className="card-title">Hypothetical Holdings ({rows.length})</h2>
@@ -494,15 +494,13 @@ export default function PortfolioBuilder() {
                 return (
                   <div
                     key={asset.symbol}
+                    className="surface-card-secondary"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: 10,
-                      padding: '7px 10px',
-                      borderRadius: 'var(--radius-sm)',
-                      backgroundColor: 'var(--bg-surface-secondary)',
-                      border: '1px solid var(--border-subtle)',
+                      padding: '8px 10px',
                     }}
                   >
                     <div style={{ minWidth: 0 }}>

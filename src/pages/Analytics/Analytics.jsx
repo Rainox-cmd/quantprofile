@@ -197,11 +197,11 @@ export default function Analytics() {
                 data={analytics.series.slice(1)}
                 margin={{ top: 8, right: 8, left: -14, bottom: 0 }}
               >
-                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
-                  axisLine={{ stroke: 'var(--border-subtle)' }}
+                  axisLine={{ stroke: 'var(--crystal-border)' }}
                   tickLine={false}
                   minTickGap={34}
                 />
@@ -211,7 +211,7 @@ export default function Analytics() {
                   tickLine={false}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <ReferenceLine y={0} stroke="var(--border-strong)" />
+                <ReferenceLine y={0} stroke="var(--crystal-border-strong)" />
                 <Tooltip content={<ChartTooltip suffix="%" />} />
                 <Bar
                   dataKey="dailyReturnPct"
@@ -235,7 +235,7 @@ export default function Analytics() {
           </div>
         </div>
 
-        <div className="surface-card card-pad">
+        <div className="surface-card-dense card-pad">
           <div className="card-header">
             <div>
               <h2 className="card-title">Asset-Wise Performance ({selectedRange.label})</h2>

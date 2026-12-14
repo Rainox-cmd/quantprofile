@@ -5,7 +5,6 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
-  background-color: var(--bg-main);
 }
 
 .app-main-wrapper {
@@ -168,7 +167,7 @@
 }
 
 .qf-table tbody tr:hover {
-  background-color: var(--bg-surface-secondary);
+  background-color: var(--glass-hover-bg);
 }
 
 .qf-table .text-right {
@@ -179,7 +178,9 @@
 .qf-table-sticky-first td:first-child {
   position: sticky;
   left: 0;
-  background-color: var(--bg-surface);
+  background-color: var(--glass-dense-bg);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
   z-index: 2;
 }
 
@@ -192,8 +193,8 @@
   color: var(--text-secondary);
   padding: 4px 10px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-secondary-bg);
+  border: 1px solid var(--crystal-border);
 }
 
 /* Responsive Breakpoints */

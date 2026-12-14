@@ -31,9 +31,9 @@ export default function AllocationDonutChart({ holdings, height = 210 }) {
               nameKey="name"
               innerRadius="58%"
               outerRadius="86%"
-              paddingAngle={2}
-              stroke="var(--bg-surface)"
-              strokeWidth={2}
+              paddingAngle={2.5}
+              stroke="var(--crystal-border-strong)"
+              strokeWidth={1.5}
               isAnimationActive={false}
             >
               {data.map((entry) => (

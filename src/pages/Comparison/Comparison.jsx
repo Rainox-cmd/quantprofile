@@ -217,11 +217,11 @@ export default function Comparison() {
         <div style={{ width: '100%', height: 290 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={combinedSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 4" vertical={false} />
               <XAxis
                 dataKey="date"
                 tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
-                axisLine={{ stroke: 'var(--border-subtle)' }}
+                axisLine={{ stroke: 'var(--crystal-border)' }}
                 tickLine={false}
                 minTickGap={34}
               />
@@ -231,7 +231,7 @@ export default function Comparison() {
                 tickLine={false}
                 tickFormatter={(v) => `${v}%`}
               />
-              <ReferenceLine y={0} stroke="var(--border-strong)" strokeDasharray="2 2" />
+              <ReferenceLine y={0} stroke="var(--crystal-border-strong)" strokeDasharray="3 3" />
               <Tooltip content={<ChartTooltip suffix="%" />} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line
@@ -259,7 +259,7 @@ export default function Comparison() {
 
       {/* Side-by-Side Metrics + Allocations */}
       <section className="grid-asymmetric-main">
-        <div className="surface-card card-pad">
+        <div className="surface-card-dense card-pad">
           <div className="card-header">
             <h2 className="card-title">Key Metrics Comparison</h2>
           </div>

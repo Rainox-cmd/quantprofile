@@ -5,8 +5,9 @@
   height: 32px;
   padding: 0 10px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-surface-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-secondary-bg);
+  border: 1px solid var(--crystal-border);
+  box-shadow: var(--crystal-highlight);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
@@ -15,9 +16,9 @@
 }
 
 .theme-toggle-btn:hover {
-  background-color: var(--bg-surface-hover);
+  background: var(--glass-hover-bg);
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--crystal-border-hover);
 }
 
 @media (max-width: 640px) {
