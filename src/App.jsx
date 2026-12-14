@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { PortfolioProvider } from './context/PortfolioContext';
+import { CalculatorProvider } from './context/CalculatorContext';
 import ProtectedRoute from './components/Common/ProtectedRoute';
 import { PortfolioLoadingState } from './components/Common/EmptyPortfolioState';
 import MainLayout from './layouts/MainLayout';
@@ -22,26 +23,28 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <PortfolioProvider>
-          <BrowserRouter>
-            <Suspense fallback={<PortfolioLoadingState message="Loading Quantfolio view..." />}>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route element={<ProtectedRoute />}>
-                  <Route element={<MainLayout />}>
-                    <Route path="/" element={<Dashboard />} />
-                    <Route path="/portfolios" element={<Portfolios />} />
-                    <Route path="/builder" element={<PortfolioBuilder />} />
-                    <Route path="/analytics" element={<Analytics />} />
-                    <Route path="/risk" element={<RiskAnalysis />} />
-                    <Route path="/rebalancing" element={<Rebalancing />} />
-                    <Route path="/comparison" element={<Comparison />} />
-                    <Route path="/settings" element={<Settings />} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
+          <CalculatorProvider>
+            <BrowserRouter>
+              <Suspense fallback={<PortfolioLoadingState message="Loading Quantfolio view..." />}>
+                <Routes>
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route element={<ProtectedRoute />}>
+                    <Route element={<MainLayout />}>
+                      <Route path="/" element={<Dashboard />} />
+                      <Route path="/portfolios" element={<Portfolios />} />
+                      <Route path="/builder" element={<PortfolioBuilder />} />
+                      <Route path="/analytics" element={<Analytics />} />
+                      <Route path="/risk" element={<RiskAnalysis />} />
+                      <Route path="/rebalancing" element={<Rebalancing />} />
+                      <Route path="/comparison" element={<Comparison />} />
+                      <Route path="/settings" element={<Settings />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Route>
                   </Route>
-                </Route>
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </CalculatorProvider>
         </PortfolioProvider>
       </AuthProvider>
     </ThemeProvider>

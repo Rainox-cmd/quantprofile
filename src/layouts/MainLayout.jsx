@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from '../components/Sidebar/Sidebar';
 import Topbar from '../components/Topbar/Topbar';
+import CalculatorPanel from '../components/Calculator/CalculatorPanel';
 
 const SIDEBAR_STORAGE_KEY = 'quantfolio-sidebar-collapsed';
 
@@ -38,6 +39,7 @@ export default function MainLayout() {
           <Outlet />
         </main>
       </div>
+      <CalculatorPanel />
     </div>
   );
 }

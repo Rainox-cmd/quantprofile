@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Save, Trash2, Search, Check, AlertCircle, AlertTriangle } from 'lucide-react';
+import { Plus, Save, Trash2, Search, Check, AlertCircle, AlertTriangle, Calculator } from 'lucide-react';
 import { usePortfolios } from '../../context/PortfolioContext';
+import { useCalculator } from '../../context/CalculatorContext';
 import {
   ASSET_UNIVERSE,
   formatCurrency,
@@ -21,6 +22,7 @@ export default function PortfolioBuilder() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { portfolios, portfoliosLoading, activePortfolio, savePortfolio, marketData } = usePortfolios();
+  const { openCalculator } = useCalculator();
 
   const isNewMode = searchParams.get('new') === '1';
   const paramId = searchParams.get('id');
@@ -312,6 +314,22 @@ export default function PortfolioBuilder() {
         </div>
 
         <div className="page-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() =>
+              openCalculator('financial', {
+                name: name || 'Draft Portfolio',
+                totalBudget,
+                allocatedAmount: budgetSummary.allocatedAmount,
+                remainingBudget: budgetSummary.remainingBudget,
+                holdingsCount: rows.length,
+              })
+            }
+          >
+            <Calculator size={15} />
+            Calculator
+          </button>
           <button
             type="button"
             className="btn btn-secondary"

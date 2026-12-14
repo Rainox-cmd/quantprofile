@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Search, User, ChevronRight, LogOut } from 'lucide-react';
+import { Menu, Search, User, ChevronRight, LogOut, Calculator } from 'lucide-react';
 import ThemeToggle from '../ThemeToggle/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
 import { usePortfolios } from '../../context/PortfolioContext';
+import { useCalculator } from '../../context/CalculatorContext';
 import { ASSET_UNIVERSE, formatCurrency, formatSignedPct } from '../../data/mockData';
 import { NAV_ITEMS } from '../Sidebar/Sidebar';
 import './Topbar.css';
@@ -13,6 +14,7 @@ export default function Topbar({ mobileOpen = false, onOpenMobile }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { marketData } = usePortfolios();
+  const { isOpen: calcOpen, toggleCalculator } = useCalculator();
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef(null);
@@ -143,6 +145,18 @@ export default function Topbar({ mobileOpen = false, onOpenMobile }) {
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          className={`btn btn-secondary btn-sm`}
+          onClick={toggleCalculator}
+          aria-expanded={calcOpen}
+          title="Toggle Scientific & Financial Calculator"
+          aria-label="Toggle Calculator"
+          style={calcOpen ? { borderColor: 'var(--accent-primary)', color: 'var(--accent-primary)' } : undefined}
+        >
+          <Calculator size={15} />
+        </button>
 
         <ThemeToggle />
 

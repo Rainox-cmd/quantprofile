@@ -9,8 +9,9 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { RotateCcw, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
+import { RotateCcw, CheckCircle2, AlertTriangle, Info, Calculator } from 'lucide-react';
 import { usePortfolios } from '../../context/PortfolioContext';
+import { useCalculator } from '../../context/CalculatorContext';
 import {
   DATE_RANGES,
   formatCurrency,
@@ -28,6 +29,7 @@ import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Rebalancing() {
   const { activePortfolio, portfoliosLoading, savePortfolio, logActivity, marketData } = usePortfolios();
+  const { openCalculator } = useCalculator();
   const [rangeId, setRangeId] = useState('1Y');
   const selectedRange = DATE_RANGES.find((r) => r.id === rangeId) || DATE_RANGES[2];
 
@@ -154,6 +156,22 @@ export default function Rebalancing() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() =>
+              openCalculator('financial', {
+                name: activePortfolio.name,
+                totalBudget: effectiveTotal,
+                allocatedAmount: effectiveTotal,
+                remainingBudget: 0,
+                holdingsCount: holdings.length,
+              })
+            }
+          >
+            <Calculator size={14} />
+            Calculator
+          </button>
           <button type="button" className="btn btn-secondary" onClick={handleResetToActual}>
             <RotateCcw size={14} />
             Match Actual

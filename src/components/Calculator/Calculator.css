@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Quantfolio Crystal Ice Calculator System
+   ========================================================================== */
+
+.calc-floating-shell {
+  position: fixed;
+  z-index: 70;
+  width: 412px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: width var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.calc-floating-shell.is-maximized {
+  width: 560px;
+}
+
+.calc-floating-shell.is-minimized {
+  width: 290px;
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--crystal-border);
+  background-image: var(--glass-icy-sheen);
+  cursor: grab;
+  user-select: none;
+}
+
+.calc-header:active {
+  cursor: grabbing;
+}
+
+.calc-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.calc-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.calc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.calc-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.calc-icon-btn:hover {
+  background-color: var(--glass-hover-bg);
+  border-color: var(--crystal-border);
+  color: var(--text-primary);
+}
+
+.calc-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+/* Display Area */
+.calc-display {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--glass-input-bg);
+  border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
+  box-shadow: inset 0 2px 5px rgba(2, 8, 16, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.calc-display-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calc-expr-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-primary);
+  padding: 2px 0;
+}
+
+.calc-expr-input::placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+}
+
+.calc-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--crystal-border);
+  min-height: 30px;
+}
+
+.calc-result-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-error-msg {
+  font-size: 11.5px;
+  color: var(--color-negative);
+  line-height: 1.35;
+}
+
+/* Memory Bar */
+.calc-memory-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+/* Keypad Grid */
+.calc-keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.calc-keypad-grid.cols-5 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.calc-keypad-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.calc-key {
+  height: 34px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background-color: var(--glass-secondary-bg);
+  background-image: var(--glass-clear-sheen);
+  border: 1px solid var(--crystal-border);
+  border-top-color: var(--crystal-border-top);
+  box-shadow: var(--crystal-highlight);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+  white-space: nowrap;
+}
+
+.calc-key:hover {
+  background-color: var(--glass-hover-bg);
+  border-color: var(--crystal-border-hover);
+}
+
+.calc-key:active {
+  transform: translateY(1px);
+}
+
+.calc-key.is-op {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+.calc-key.is-fn {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-secondary);
+}
+
+.calc-key.is-eq {
+  background: linear-gradient(180deg, var(--accent-primary-hover), var(--accent-primary));
+  color: var(--text-inverse);
+  border-color: rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+}
+
+.calc-key.is-danger {
+  color: var(--color-negative);
+}
+
+.calc-key.is-sm {
+  height: 28px;
+  font-size: 11px;
+}
+
+/* Financial & Shortcuts Panels */
+.calc-subpanel {
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calc-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.calc-history-item {
+  padding: 7px 9px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .calc-floating-shell,
+  .calc-floating-shell.is-maximized {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    top: auto !important;
+    width: auto !important;
+    max-width: none;
+  }
+
+  .calc-header {
+    cursor: default;
+  }
+}
