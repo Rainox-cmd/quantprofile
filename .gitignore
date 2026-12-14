@@ -1,0 +1,57 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment and secrets (allow template only)
+.env
+.env.*
+!.env.example
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Firebase credentials, service accounts, keys, certificates
+*firebase-adminsdk*.json
+serviceAccountKey*.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+.firebase/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs and caches
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+.vite/
+.cache/
+*.tmp
+*.temp
+
+# Large raw archives
+*.zip
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/

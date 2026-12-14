@@ -1,0 +1,331 @@
+import { useMemo, useState } from 'react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ReferenceLine,
+} from 'recharts';
+import { ShieldAlert, Activity, ArrowDownRight, PieChart } from 'lucide-react';
+import { usePortfolios } from '../../context/PortfolioContext';
+import { DATE_RANGES, getEnrichedHoldings } from '../../data/mockData';
+import { computeHistoricalPortfolioAnalytics } from '../../calculations/portfolio';
+import {
+  computeHistoricalCorrelationMatrix,
+  computePortfolioConcentration,
+} from '../../calculations/risk';
+import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
+import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
+import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import StatCard from '../../components/StatCard/StatCard';
+import ChartTooltip from '../../components/Charts/ChartTooltip';
+
+function getCorrelationCellStyle(corr) {
+  if (corr >= 0.99) {
+    return { backgroundColor: 'var(--bg-surface-secondary)', color: 'var(--text-muted)' };
+  }
+  if (corr >= 0.6) {
+    return { backgroundColor: 'rgba(89, 184, 197, 0.24)', color: 'var(--text-primary)' };
+  }
+  if (corr >= 0.2) {
+    return { backgroundColor: 'rgba(89, 184, 197, 0.11)', color: 'var(--text-primary)' };
+  }
+  if (corr <= -0.15) {
+    return { backgroundColor: 'var(--color-positive-muted)', color: 'var(--color-positive)' };
+  }
+  return { backgroundColor: 'transparent', color: 'var(--text-secondary)' };
+}
+
+export default function RiskAnalysis() {
+  const { activePortfolio, portfoliosLoading, marketData } = usePortfolios();
+  const [rangeId, setRangeId] = useState('2Y');
+
+  const selectedRange = DATE_RANGES.find((r) => r.id === rangeId) || DATE_RANGES[3];
+  const holdings = useMemo(
+    () => getEnrichedHoldings(activePortfolio, marketData.recordsMap),
+    [activePortfolio, marketData.recordsMap]
+  );
+  const analytics = useMemo(
+    () =>
+      computeHistoricalPortfolioAnalytics(
+        activePortfolio,
+        marketData.recordsMap,
+        selectedRange.months
+      ),
+    [activePortfolio, marketData.recordsMap, selectedRange.months]
+  );
+
+  const symbols = useMemo(() => holdings.map((h) => h.symbol), [holdings]);
+  const corrMatrix = useMemo(
+    () =>
+      marketData.recordsMap
+        ? computeHistoricalCorrelationMatrix(symbols, marketData.recordsMap, selectedRange.months)
+        : [],
+    [symbols, marketData.recordsMap, selectedRange.months]
+  );
+
+  const concentration = useMemo(() => computePortfolioConcentration(holdings), [holdings]);
+
+  if (portfoliosLoading) {
+    return <PortfolioLoadingState />;
+  }
+
+  if (!activePortfolio) {
+    return <EmptyPortfolioState />;
+  }
+
+  return (
+    <div>
+      <div className="page-header">
+        <div className="page-header-meta">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <h1 className="page-title">Risk Analysis</h1>
+            <SampleDataBadge />
+          </div>
+          <p className="page-subtitle">
+            Historical volatility, drawdown profile, daily return correlations, and concentration
+          </p>
+        </div>
+
+        <div className="page-actions">
+          <PortfolioSelector label="Portfolio" />
+          <div className="segmented-control" role="group" aria-label="Date range">
+            {DATE_RANGES.map((range) => (
+              <button
+                key={range.id}
+                type="button"
+                className={`segmented-btn ${rangeId === range.id ? 'active' : ''}`}
+                onClick={() => setRangeId(range.id)}
+              >
+                {range.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <MarketDataErrorBanner />
+      <MarketDataLoadingNotice />
+
+      {/* Risk KPI Row */}
+      <section className="grid-4-col" style={{ marginBottom: 16 }}>
+        <StatCard
+          label="Annualized Volatility"
+          value={`${analytics.annualizedVolPct.toFixed(2)}%`}
+          subValue={`Daily std. dev. × √252 (${selectedRange.label})`}
+          icon={Activity}
+          highlight
+        />
+        <StatCard
+          label="Sharpe Ratio"
+          value={analytics.sharpeRatio.toFixed(2)}
+          subValue={`Assumed Rf: ${analytics.riskFreeRatePct.toFixed(1)}% (2015–17 T-bill)`}
+          icon={ShieldAlert}
+        />
+        <StatCard
+          label="Maximum Drawdown"
+          value={`${analytics.maxDrawdownPct.toFixed(2)}%`}
+          subValue={`Peak-to-trough (${selectedRange.label})`}
+          tone="negative"
+          icon={ArrowDownRight}
+        />
+        <StatCard
+          label="Top Holding Concentration"
+          value={`${concentration.topWeight.toFixed(1)}%`}
+          subValue={`${concentration.topSymbol} · Eff. N: ${concentration.effectiveAssets.toFixed(1)}`}
+          icon={PieChart}
+        />
+      </section>
+
+      {/* Drawdown Chart + Concentration */}
+      <section className="grid-asymmetric-main" style={{ marginBottom: 16 }}>
+        <div className="surface-card card-pad">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Historical Drawdown Profile</h2>
+              <p className="card-subtitle">
+                Percentage decline from prior historical peak ({selectedRange.label})
+              </p>
+            </div>
+          </div>
+
+          <div style={{ width: '100%', height: 260 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                data={analytics.series}
+                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id="qfDrawdownArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--color-negative)" stopOpacity={0.04} />
+                    <stop offset="100%" stopColor="var(--color-negative)" stopOpacity={0.28} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
+                  axisLine={{ stroke: 'var(--border-subtle)' }}
+                  tickLine={false}
+                  minTickGap={34}
+                />
+                <YAxis
+                  tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `${v}%`}
+                  domain={['auto', 0]}
+                />
+                <ReferenceLine y={0} stroke="var(--border-strong)" />
+                <Tooltip content={<ChartTooltip suffix="%" />} />
+                <Area
+                  type="monotone"
+                  dataKey="drawdownPct"
+                  name="Drawdown"
+                  stroke="var(--color-negative)"
+                  strokeWidth={1.8}
+                  fill="url(#qfDrawdownArea)"
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="surface-card card-pad">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">Portfolio Concentration</h2>
+              <p className="card-subtitle">Weight distribution by asset & class</p>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
+            {concentration.sorted.map((h) => (
+              <div key={h.symbol} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: 12.5,
+                  }}
+                >
+                  <span className="mono" style={{ fontWeight: 600 }}>
+                    {h.symbol}
+                  </span>
+                  <span className="num text-secondary">{h.weightPct.toFixed(1)}%</span>
+                </div>
+                <div
+                  style={{
+                    height: 6,
+                    borderRadius: 'var(--radius-full)',
+                    backgroundColor: 'var(--bg-surface-secondary)',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${Math.min(100, h.weightPct)}%`,
+                      height: '100%',
+                      backgroundColor: 'var(--accent-primary)',
+                      borderRadius: 'var(--radius-full)',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              paddingTop: 12,
+              borderTop: '1px solid var(--border-subtle)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div className="text-muted" style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase' }}>
+              By Asset Class
+            </div>
+            {concentration.byClass.map(([cls, pct]) => (
+              <div
+                key={cls}
+                style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5 }}
+              >
+                <span className="text-secondary">{cls}</span>
+                <span className="num" style={{ fontWeight: 600 }}>
+                  {pct.toFixed(1)}%
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Correlation Matrix */}
+      <section className="surface-card card-pad">
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Asset Correlation Matrix ({selectedRange.label})</h2>
+            <p className="card-subtitle">
+              Pairwise Pearson correlation of aligned daily returns (-1.00 inverse to +1.00 identical)
+            </p>
+          </div>
+          <span className="sample-notice">Computed from 2015–2017 daily closing prices</span>
+        </div>
+
+        {symbols.length < 2 ? (
+          <div className="text-muted" style={{ padding: 20, fontSize: 13 }}>
+            Add at least two assets to view pairwise correlations.
+          </div>
+        ) : (
+          <div className="table-scroll">
+            <table className="qf-table qf-table-sticky-first" style={{ textAlign: 'center' }}>
+              <thead>
+                <tr>
+                  <th style={{ width: 90 }}>Asset</th>
+                  {symbols.map((sym) => (
+                    <th key={sym} style={{ textAlign: 'center' }} className="mono">
+                      {sym}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {symbols.map((rowSym, i) => (
+                  <tr key={rowSym}>
+                    <td style={{ textAlign: 'left', fontWeight: 600 }} className="mono">
+                      {rowSym}
+                    </td>
+                    {symbols.map((colSym, j) => {
+                      const val = corrMatrix[i]?.[j] ?? 0;
+                      const cellStyle = getCorrelationCellStyle(val);
+                      return (
+                        <td
+                          key={colSym}
+                          className="mono num"
+                          style={{
+                            ...cellStyle,
+                            fontSize: 12,
+                            fontWeight: i === j ? 500 : 600,
+                            borderRadius: 4,
+                          }}
+                        >
+                          {val.toFixed(2)}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

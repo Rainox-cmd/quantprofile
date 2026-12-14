@@ -1,0 +1,69 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidHolding(h) {
+      return h is map
+        && h.keys().hasAll(['symbol', 'amount', 'targetPct'])
+        && h.keys().hasOnly(['symbol', 'amount', 'targetPct'])
+        && h.symbol is string
+        && h.symbol.size() >= 1
+        && h.symbol.size() <= 10
+        && h.amount is number
+        && h.amount > 0
+        && h.targetPct is number
+        && h.targetPct >= 0
+        && h.targetPct <= 100;
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll(['name', 'holdings', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name',
+          'description',
+          'benchmark',
+          'isSample',
+          'holdings',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 300))
+        && (!('benchmark' in data) || (data.benchmark is string && data.benchmark.size() <= 80))
+        && (!('isSample' in data) || data.isSample is bool)
+        && data.holdings is list
+        && data.holdings.size() >= 1
+        && data.holdings.size() <= 20
+        && isValidHolding(data.holdings[0]);
+    }
+
+    // User-owned portfolios: users/{userId}/portfolios/{portfolioId}
+    match /users/{userId}/portfolios/{portfolioId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidPortfolio(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidPortfolio(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Deny all other reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

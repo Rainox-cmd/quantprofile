@@ -1,0 +1,71 @@
+{
+    "datasetName":  "Quantfolio Historical Market Subset (Stooq / Kaggle Archive)",
+    "dateRange":  {
+                      "start":  "2015-11-10",
+                      "end":  "2017-11-10"
+                  },
+    "closePriceNote":  "Close reflects split/dividend-adjusted historical closing prices from the source Stooq-derived dataset; OpenInt column removed.",
+    "historicalWarning":  "Historical educational dataset ending 2017-11-10. Not live market prices and does not predict future performance.",
+    "assets":  [
+                   {
+                       "symbol":  "AAPL",
+                       "name":  "Apple Inc.",
+                       "assetType":  "Stock",
+                       "sourceFile":  "Data/Stocks/aapl.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/AAPL.csv"
+                   },
+                   {
+                       "symbol":  "MSFT",
+                       "name":  "Microsoft Corporation",
+                       "assetType":  "Stock",
+                       "sourceFile":  "Data/Stocks/msft.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/MSFT.csv"
+                   },
+                   {
+                       "symbol":  "GOOGL",
+                       "name":  "Alphabet Inc. (Class A)",
+                       "assetType":  "Stock",
+                       "sourceFile":  "Data/Stocks/googl.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/GOOGL.csv"
+                   },
+                   {
+                       "symbol":  "AMZN",
+                       "name":  "Amazon.com, Inc.",
+                       "assetType":  "Stock",
+                       "sourceFile":  "Data/Stocks/amzn.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/AMZN.csv"
+                   },
+                   {
+                       "symbol":  "NVDA",
+                       "name":  "NVIDIA Corporation",
+                       "assetType":  "Stock",
+                       "sourceFile":  "Data/Stocks/nvda.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/NVDA.csv"
+                   },
+                   {
+                       "symbol":  "SPY",
+                       "name":  "SPDR S\u0026P 500 ETF Trust",
+                       "assetType":  "ETF",
+                       "sourceFile":  "Data/ETFs/spy.us.txt",
+                       "firstDate":  "2015-11-10",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  506,
+                       "file":  "/data/SPY.csv"
+                   }
+               ]
+}
