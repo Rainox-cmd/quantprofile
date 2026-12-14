@@ -34,13 +34,14 @@ export default function AllocationDonutChart({ holdings, height = 210 }) {
               paddingAngle={2.5}
               stroke="var(--crystal-border-strong)"
               strokeWidth={1.5}
+              activeShape={false}
               isAnimationActive={false}
             >
               {data.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip content={<ChartTooltip suffix="%" />} />
+            <Tooltip content={<ChartTooltip suffix="%" />} cursor={false} />
           </PieChart>
         </ResponsiveContainer>
       </div>

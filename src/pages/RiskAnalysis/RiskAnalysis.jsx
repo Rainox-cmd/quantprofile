@@ -200,7 +200,10 @@ export default function RiskAnalysis() {
                   domain={['auto', 0]}
                 />
                 <ReferenceLine y={0} stroke="var(--crystal-border-strong)" />
-                <Tooltip content={<ChartTooltip suffix="%" />} />
+                <Tooltip
+                  content={<ChartTooltip suffix="%" />}
+                  cursor={{ stroke: 'var(--crystal-border-strong)', strokeWidth: 1, strokeDasharray: '3 3' }}
+                />
                 <Area
                   type="monotone"
                   dataKey="drawdownPct"
@@ -208,6 +211,7 @@ export default function RiskAnalysis() {
                   stroke="var(--color-negative)"
                   strokeWidth={1.8}
                   fill="url(#qfDrawdownArea)"
+                  activeDot={false}
                   isAnimationActive={false}
                 />
               </AreaChart>

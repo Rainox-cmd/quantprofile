@@ -212,11 +212,12 @@ export default function Analytics() {
                   tickFormatter={(v) => `${v}%`}
                 />
                 <ReferenceLine y={0} stroke="var(--crystal-border-strong)" />
-                <Tooltip content={<ChartTooltip suffix="%" />} />
+                <Tooltip content={<ChartTooltip suffix="%" />} cursor={false} />
                 <Bar
                   dataKey="dailyReturnPct"
                   name="Daily Return"
                   radius={[2, 2, 0, 0]}
+                  activeBar={false}
                   isAnimationActive={false}
                 >
                   {analytics.series.slice(1).map((entry) => (

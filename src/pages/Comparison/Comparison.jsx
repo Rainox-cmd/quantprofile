@@ -232,7 +232,10 @@ export default function Comparison() {
                 tickFormatter={(v) => `${v}%`}
               />
               <ReferenceLine y={0} stroke="var(--crystal-border-strong)" strokeDasharray="3 3" />
-              <Tooltip content={<ChartTooltip suffix="%" />} />
+              <Tooltip
+                content={<ChartTooltip suffix="%" />}
+                cursor={{ stroke: 'var(--crystal-border-strong)', strokeWidth: 1, strokeDasharray: '3 3' }}
+              />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               <Line
                 type="monotone"
@@ -241,6 +244,7 @@ export default function Comparison() {
                 stroke="var(--chart-1)"
                 strokeWidth={2.2}
                 dot={false}
+                activeDot={false}
                 isAnimationActive={false}
               />
               <Line
@@ -250,6 +254,7 @@ export default function Comparison() {
                 stroke="var(--chart-3)"
                 strokeWidth={2.2}
                 dot={false}
+                activeDot={false}
                 isAnimationActive={false}
               />
             </LineChart>

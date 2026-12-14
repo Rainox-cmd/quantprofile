@@ -44,7 +44,10 @@ export default function PerformanceLineChart({
             tickFormatter={(v) => `${v}%`}
           />
           <ReferenceLine y={0} stroke="var(--crystal-border-strong)" strokeDasharray="3 3" />
-          <Tooltip content={<ChartTooltip suffix="%" />} />
+          <Tooltip
+            content={<ChartTooltip suffix="%" />}
+            cursor={{ stroke: 'var(--crystal-border-strong)', strokeWidth: 1, strokeDasharray: '3 3' }}
+          />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
           {showBenchmark && (
             <Area
@@ -55,6 +58,7 @@ export default function PerformanceLineChart({
               strokeWidth={1.6}
               strokeDasharray="4 4"
               fill="none"
+              activeDot={false}
               isAnimationActive={false}
             />
           )}
@@ -65,7 +69,7 @@ export default function PerformanceLineChart({
             stroke="var(--chart-1)"
             strokeWidth={2.2}
             fill="url(#qfCrystalArea)"
-            activeDot={{ r: 4.5, strokeWidth: 2, stroke: 'var(--bg-main)', fill: 'var(--chart-1)' }}
+            activeDot={false}
             isAnimationActive={false}
           />
         </AreaChart>

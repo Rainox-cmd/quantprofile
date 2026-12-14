@@ -314,13 +314,14 @@ export default function Rebalancing() {
                   tickLine={false}
                   tickFormatter={(v) => `${v}%`}
                 />
-                <Tooltip content={<ChartTooltip suffix="%" />} />
+                <Tooltip content={<ChartTooltip suffix="%" />} cursor={false} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar
                   dataKey="currentPct"
                   name="Current %"
                   fill="var(--chart-2)"
                   radius={[3, 3, 0, 0]}
+                  activeBar={false}
                   isAnimationActive={false}
                 />
                 <Bar
@@ -328,6 +329,7 @@ export default function Rebalancing() {
                   name="Target %"
                   fill="var(--chart-1)"
                   radius={[3, 3, 0, 0]}
+                  activeBar={false}
                   isAnimationActive={false}
                 />
               </BarChart>
