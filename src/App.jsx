@@ -16,6 +16,7 @@ const Analytics = lazy(() => import('./pages/Analytics/Analytics'));
 const RiskAnalysis = lazy(() => import('./pages/RiskAnalysis/RiskAnalysis'));
 const Rebalancing = lazy(() => import('./pages/Rebalancing/Rebalancing'));
 const Comparison = lazy(() => import('./pages/Comparison/Comparison'));
+const Intelligence = lazy(() => import('./pages/Intelligence/Intelligence'));
 const Settings = lazy(() => import('./pages/Settings/Settings'));
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
                       <Route path="/risk" element={<RiskAnalysis />} />
                       <Route path="/rebalancing" element={<Rebalancing />} />
                       <Route path="/comparison" element={<Comparison />} />
+                      <Route path="/intelligence" element={<Intelligence />} />
                       <Route path="/settings" element={<Settings />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>

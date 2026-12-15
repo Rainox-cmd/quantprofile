@@ -17,6 +17,7 @@ import {
   computeHistoricalCorrelationMatrix,
   computePortfolioConcentration,
 } from '../../calculations/risk';
+import { computeRiskContributions } from '../../calculations/intelligence';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
 import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
@@ -88,6 +89,11 @@ export default function RiskAnalysis() {
   );
 
   const concentration = useMemo(() => computePortfolioConcentration(holdings), [holdings]);
+
+  const riskContributions = useMemo(
+    () => computeRiskContributions(activePortfolio, marketData.recordsMap, selectedRange.months),
+    [activePortfolio, marketData.recordsMap, selectedRange.months]
+  );
 
   if (portfoliosLoading) {
     return <PortfolioLoadingState />;
@@ -352,6 +358,51 @@ export default function RiskAnalysis() {
             </table>
           </div>
         )}
+      </section>
+      {/* Risk Contribution Analysis */}
+      <section className="surface-card-dense card-pad" style={{ marginTop: 20 }}>
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Risk Contribution Analysis ({selectedRange.label})</h2>
+            <p className="card-subtitle">
+              Allocation weight (%) measures capital share, whereas Risk Contribution (%) measures each asset's share of total portfolio volatility including correlation effects (MCTR).
+            </p>
+          </div>
+          <span className="sample-notice">
+            Portfolio Vol: {riskContributions.portfolioVolPct.toFixed(2)}%
+          </span>
+        </div>
+
+        <div className="table-scroll">
+          <table className="qf-table">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th className="text-right">Allocation Weight</th>
+                <th className="text-right">Standalone Vol</th>
+                <th className="text-right">MCTR (Corr. Risk)</th>
+                <th className="text-right">Risk Contribution</th>
+                <th className="text-right">Conc. (w²)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {riskContributions.items.map((item) => (
+                <tr key={item.symbol}>
+                  <td className="mono" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
+                    {item.symbol}
+                  </td>
+                  <td className="text-right num">{item.weightPct.toFixed(1)}%</td>
+                  <td className="text-right num">{item.assetVolPct.toFixed(2)}%</td>
+                  <td className="text-right num">{item.mctrPct.toFixed(2)}%</td>
+                  <td className="text-right num" style={{ fontWeight: 600 }}>
+                    {item.riskSharePct.toFixed(1)}%
+                  </td>
+                  <td className="text-right num text-secondary">{item.hhiSharePct.toFixed(2)}%</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

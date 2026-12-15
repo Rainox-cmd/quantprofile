@@ -437,3 +437,28 @@ input[type='checkbox'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  .qf-sidebar,
+  .qf-topbar,
+  .calc-floating-shell,
+  .page-actions,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-main-wrapper {
+    margin-left: 0 !important;
+  }
+
+  body,
+  .surface-card,
+  .surface-card-dense,
+  .surface-elevated,
+  .glass-icy {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}

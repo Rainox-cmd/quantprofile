@@ -3,12 +3,20 @@
 // Prevents repeated network fetches and CSV parsing across components.
 // ==========================================================================
 
-import { fetchAssetCSV, fetchMetadata } from '../utils/dataLoader';
+import { fetchAssetCSV, fetchMetadata } from '../utils/dataLoader.js';
 
 const assetCache = new Map();
 let metadataPromise = null;
 
-export const AVAILABLE_SYMBOLS = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'SPY'];
+export const AVAILABLE_SYMBOLS = [
+  'AAPL', 'MSFT', 'GOOGL', 'NVDA', 'INTC',
+  'AMZN', 'WMT', 'PG', 'KO',
+  'JPM', 'BAC', 'GS',
+  'JNJ', 'PFE', 'UNH',
+  'CAT', 'BA',
+  'XOM', 'CVX',
+  'SPY', 'QQQ', 'IWM', 'XLK',
+];
 export const BENCHMARK_SYMBOL = 'SPY';
 
 export function loadMetadata() {

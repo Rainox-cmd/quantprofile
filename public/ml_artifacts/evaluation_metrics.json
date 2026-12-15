@@ -1,0 +1,23 @@
+{
+  "train_range": [
+    "2005-05-23",
+    "2014-12-31"
+  ],
+  "test_range": [
+    "2015-01-02",
+    "2017-11-10"
+  ],
+  "train_samples": 2418,
+  "test_samples": 722,
+  "iforest_train_anomaly_rate": 0.0500413564929694,
+  "iforest_test_anomaly_rate": 0.004155124653739612,
+  "kmeans_silhouette_sweep": {
+    "2": 0.5960884439683857,
+    "3": 0.2872483618490241,
+    "4": 0.2801937863289805,
+    "5": 0.25122771145314304,
+    "6": 0.25425189054435254
+  },
+  "kmeans_test_silhouette": 0.0,
+  "numerical_tolerance": 1e-09
+}
