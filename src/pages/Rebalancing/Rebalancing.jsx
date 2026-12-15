@@ -10,7 +10,7 @@ import {
   Legend,
 } from 'recharts';
 import { RotateCcw, CheckCircle2, AlertTriangle, Info, Calculator } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { useCalculator } from '../../context/CalculatorContext';
 import {
   DATE_RANGES,
@@ -28,6 +28,7 @@ import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus'
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Rebalancing() {
+  useEnsureMarketData();
   const { activePortfolio, portfoliosLoading, savePortfolio, logActivity, marketData } = usePortfolios();
   const { openCalculator } = useCalculator();
   const [rangeId, setRangeId] = useState('1Y');

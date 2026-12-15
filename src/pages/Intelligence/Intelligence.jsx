@@ -23,7 +23,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { AVAILABLE_SYMBOLS } from '../../services/marketDataService';
 import { loadMLArtifacts } from '../../services/mlService';
 import { buildMarketFeatureSeries } from '../../ml/featureBuilder';
@@ -54,6 +54,7 @@ const TABS = [
 ];
 
 export default function Intelligence() {
+  useEnsureMarketData();
   const { activePortfolio, portfoliosLoading, marketData } = usePortfolios();
   const [activeTab, setActiveTab] = useState('ml');
 

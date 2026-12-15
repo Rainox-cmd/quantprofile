@@ -10,7 +10,7 @@ import {
   ReferenceLine,
   Legend,
 } from 'recharts';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import {
   DATE_RANGES,
   formatCurrency,
@@ -25,6 +25,7 @@ import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Comparison() {
+  useEnsureMarketData();
   const { portfolios, portfoliosLoading, marketData } = usePortfolios();
   const [idA, setIdA] = useState(portfolios[0]?.id || '');
   const [idB, setIdB] = useState(portfolios[1]?.id || portfolios[0]?.id || '');

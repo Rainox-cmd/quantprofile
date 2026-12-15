@@ -7,6 +7,7 @@ import { fetchAssetCSV, fetchMetadata } from '../utils/dataLoader.js';
 
 const assetCache = new Map();
 let metadataPromise = null;
+let allMarketDataPromise = null;
 
 export const AVAILABLE_SYMBOLS = [
   'AAPL', 'MSFT', 'GOOGL', 'NVDA', 'INTC',
@@ -52,10 +53,17 @@ export async function loadMultipleAssets(symbols) {
   return Object.fromEntries(entries);
 }
 
-export async function loadAllMarketData() {
-  const [metadata, recordsMap] = await Promise.all([
-    loadMetadata(),
-    loadMultipleAssets(AVAILABLE_SYMBOLS),
-  ]);
-  return { metadata, recordsMap };
+export function loadAllMarketData() {
+  if (!allMarketDataPromise) {
+    allMarketDataPromise = Promise.all([
+      loadMetadata(),
+      loadMultipleAssets(AVAILABLE_SYMBOLS),
+    ])
+      .then(([metadata, recordsMap]) => ({ metadata, recordsMap }))
+      .catch((err) => {
+        allMarketDataPromise = null;
+        throw err;
+      });
+  }
+  return allMarketDataPromise;
 }

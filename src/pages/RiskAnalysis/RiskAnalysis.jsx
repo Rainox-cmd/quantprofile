@@ -10,7 +10,7 @@ import {
   ReferenceLine,
 } from 'recharts';
 import { ShieldAlert, Activity, ArrowDownRight, PieChart } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { DATE_RANGES, getEnrichedHoldings } from '../../data/mockData';
 import { computeHistoricalPortfolioAnalytics } from '../../calculations/portfolio';
 import {
@@ -61,6 +61,7 @@ function getCorrelationCellStyle(corr) {
 }
 
 export default function RiskAnalysis() {
+  useEnsureMarketData();
   const { activePortfolio, portfoliosLoading, marketData } = usePortfolios();
   const [rangeId, setRangeId] = useState('2Y');
 
