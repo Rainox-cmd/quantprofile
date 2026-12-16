@@ -1,7 +1,7 @@
 {
-    "datasetName":  "Quantfolio Historical Market Subset (Stooq / Kaggle Archive)",
+    "datasetName":  "Quantfolio 23-Asset Historical Market Subset (Stooq / Kaggle Archive)",
     "dateRange":  {
-                      "start":  "2015-11-10",
+                      "start":  "2005-02-25",
                       "end":  "2017-11-10"
                   },
     "closePriceNote":  "Close reflects split/dividend-adjusted historical closing prices from the source Stooq-derived dataset; OpenInt column removed.",
@@ -11,61 +11,231 @@
                        "symbol":  "AAPL",
                        "name":  "Apple Inc.",
                        "assetType":  "Stock",
-                       "sourceFile":  "Data/Stocks/aapl.us.txt",
-                       "firstDate":  "2015-11-10",
+                       "assetClass":  "Technology",
+                       "firstDate":  "2005-02-25",
                        "lastDate":  "2017-11-10",
-                       "recordCount":  506,
+                       "recordCount":  3202,
                        "file":  "/data/AAPL.csv"
                    },
                    {
                        "symbol":  "MSFT",
                        "name":  "Microsoft Corporation",
                        "assetType":  "Stock",
-                       "sourceFile":  "Data/Stocks/msft.us.txt",
-                       "firstDate":  "2015-11-10",
+                       "assetClass":  "Technology",
+                       "firstDate":  "2005-02-25",
                        "lastDate":  "2017-11-10",
-                       "recordCount":  506,
+                       "recordCount":  3202,
                        "file":  "/data/MSFT.csv"
                    },
                    {
                        "symbol":  "GOOGL",
                        "name":  "Alphabet Inc. (Class A)",
                        "assetType":  "Stock",
-                       "sourceFile":  "Data/Stocks/googl.us.txt",
-                       "firstDate":  "2015-11-10",
+                       "assetClass":  "Technology",
+                       "firstDate":  "2005-02-25",
                        "lastDate":  "2017-11-10",
-                       "recordCount":  506,
+                       "recordCount":  3202,
                        "file":  "/data/GOOGL.csv"
-                   },
-                   {
-                       "symbol":  "AMZN",
-                       "name":  "Amazon.com, Inc.",
-                       "assetType":  "Stock",
-                       "sourceFile":  "Data/Stocks/amzn.us.txt",
-                       "firstDate":  "2015-11-10",
-                       "lastDate":  "2017-11-10",
-                       "recordCount":  506,
-                       "file":  "/data/AMZN.csv"
                    },
                    {
                        "symbol":  "NVDA",
                        "name":  "NVIDIA Corporation",
                        "assetType":  "Stock",
-                       "sourceFile":  "Data/Stocks/nvda.us.txt",
-                       "firstDate":  "2015-11-10",
+                       "assetClass":  "Technology",
+                       "firstDate":  "2005-02-25",
                        "lastDate":  "2017-11-10",
-                       "recordCount":  506,
+                       "recordCount":  3202,
                        "file":  "/data/NVDA.csv"
+                   },
+                   {
+                       "symbol":  "INTC",
+                       "name":  "Intel Corporation",
+                       "assetType":  "Stock",
+                       "assetClass":  "Technology",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/INTC.csv"
+                   },
+                   {
+                       "symbol":  "AMZN",
+                       "name":  "Amazon.com, Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Consumer",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/AMZN.csv"
+                   },
+                   {
+                       "symbol":  "WMT",
+                       "name":  "Walmart Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Consumer",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/WMT.csv"
+                   },
+                   {
+                       "symbol":  "PG",
+                       "name":  "Procter \u0026 Gamble Co.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Consumer",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/PG.csv"
+                   },
+                   {
+                       "symbol":  "KO",
+                       "name":  "Coca-Cola Company",
+                       "assetType":  "Stock",
+                       "assetClass":  "Consumer",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/KO.csv"
+                   },
+                   {
+                       "symbol":  "JPM",
+                       "name":  "JPMorgan Chase \u0026 Co.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Finance",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/JPM.csv"
+                   },
+                   {
+                       "symbol":  "BAC",
+                       "name":  "Bank of America Corp.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Finance",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/BAC.csv"
+                   },
+                   {
+                       "symbol":  "GS",
+                       "name":  "Goldman Sachs Group, Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Finance",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/GS.csv"
+                   },
+                   {
+                       "symbol":  "JNJ",
+                       "name":  "Johnson \u0026 Johnson",
+                       "assetType":  "Stock",
+                       "assetClass":  "Healthcare",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/JNJ.csv"
+                   },
+                   {
+                       "symbol":  "PFE",
+                       "name":  "Pfizer Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Healthcare",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/PFE.csv"
+                   },
+                   {
+                       "symbol":  "UNH",
+                       "name":  "UnitedHealth Group Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Healthcare",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/UNH.csv"
+                   },
+                   {
+                       "symbol":  "CAT",
+                       "name":  "Caterpillar Inc.",
+                       "assetType":  "Stock",
+                       "assetClass":  "Industrial",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/CAT.csv"
+                   },
+                   {
+                       "symbol":  "BA",
+                       "name":  "Boeing Company",
+                       "assetType":  "Stock",
+                       "assetClass":  "Industrial",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/BA.csv"
+                   },
+                   {
+                       "symbol":  "XOM",
+                       "name":  "Exxon Mobil Corporation",
+                       "assetType":  "Stock",
+                       "assetClass":  "Energy",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/XOM.csv"
+                   },
+                   {
+                       "symbol":  "CVX",
+                       "name":  "Chevron Corporation",
+                       "assetType":  "Stock",
+                       "assetClass":  "Energy",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3201,
+                       "file":  "/data/CVX.csv"
                    },
                    {
                        "symbol":  "SPY",
                        "name":  "SPDR S\u0026P 500 ETF Trust",
                        "assetType":  "ETF",
-                       "sourceFile":  "Data/ETFs/spy.us.txt",
-                       "firstDate":  "2015-11-10",
+                       "assetClass":  "Broad-Market ETF",
+                       "firstDate":  "2005-02-25",
                        "lastDate":  "2017-11-10",
-                       "recordCount":  506,
+                       "recordCount":  3201,
                        "file":  "/data/SPY.csv"
+                   },
+                   {
+                       "symbol":  "QQQ",
+                       "name":  "Invesco QQQ Trust",
+                       "assetType":  "ETF",
+                       "assetClass":  "Technology ETF",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3202,
+                       "file":  "/data/QQQ.csv"
+                   },
+                   {
+                       "symbol":  "IWM",
+                       "name":  "iShares Russell 2000 ETF",
+                       "assetType":  "ETF",
+                       "assetClass":  "Broad-Market ETF",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3201,
+                       "file":  "/data/IWM.csv"
+                   },
+                   {
+                       "symbol":  "XLK",
+                       "name":  "Technology Select Sector SPDR",
+                       "assetType":  "ETF",
+                       "assetClass":  "Technology ETF",
+                       "firstDate":  "2005-02-25",
+                       "lastDate":  "2017-11-10",
+                       "recordCount":  3201,
+                       "file":  "/data/XLK.csv"
                    }
                ]
 }

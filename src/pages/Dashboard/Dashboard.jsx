@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   SlidersHorizontal,
 } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   DATE_RANGES,
@@ -28,6 +28,7 @@ import PerformanceLineChart from '../../components/Charts/PerformanceLineChart';
 import AllocationDonutChart from '../../components/Charts/AllocationDonutChart';
 
 export default function Dashboard() {
+  useEnsureMarketData();
   const {
     activePortfolio,
     portfoliosLoading,

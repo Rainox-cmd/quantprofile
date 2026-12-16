@@ -9,6 +9,10 @@ import {
   onAuthStateChanged,
   setPersistence,
   browserLocalPersistence,
+  sendPasswordResetEmail,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  deleteUser,
 } from 'firebase/auth';
 import { auth, firebaseConfigError } from './firebase';
 
@@ -31,6 +35,8 @@ function formatAuthError(err) {
       return 'Network error while contacting Firebase Authentication.';
     case 'auth/operation-not-allowed':
       return 'Email/Password sign-in is not enabled in Firebase Console.';
+    case 'auth/requires-recent-login':
+      return 'For security, please confirm your current password before deleting your account.';
     default:
       return err?.message || 'Authentication failed. Please try again.';
   }
@@ -80,4 +86,51 @@ export function subscribeToAuthChanges(callback) {
     return () => {};
   }
   return onAuthStateChanged(auth, callback);
+}
+
+/**
+ * Sends a password reset email without revealing whether an account exists.
+ */
+export async function requestPasswordReset(email) {
+  const authInstance = ensureAuth();
+  const trimmed = String(email || '').trim();
+  if (!trimmed) {
+    throw new Error('Please enter your email address.');
+  }
+  try {
+    await sendPasswordResetEmail(authInstance, trimmed);
+  } catch (err) {
+    if (err?.code === 'auth/user-not-found') {
+      // Do not enumerate whether an email is registered
+      return;
+    }
+    throw new Error(formatAuthError(err));
+  }
+}
+
+export async function reauthenticateCurrentUser(password) {
+  const authInstance = ensureAuth();
+  const currentUser = authInstance.currentUser;
+  if (!currentUser || !currentUser.email) {
+    throw new Error('No authenticated email session found.');
+  }
+  try {
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, credential);
+  } catch (err) {
+    throw new Error(formatAuthError(err));
+  }
+}
+
+export async function deleteCurrentAuthUser() {
+  const authInstance = ensureAuth();
+  const currentUser = authInstance.currentUser;
+  if (!currentUser) {
+    throw new Error('No authenticated user session found.');
+  }
+  try {
+    await deleteUser(currentUser);
+  } catch (err) {
+    throw new Error(formatAuthError(err));
+  }
 }

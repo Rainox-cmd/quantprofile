@@ -57,21 +57,42 @@ function sanitizePortfolioPayload(portfolioData) {
   if (rawHoldings.length === 0) {
     throw new Error('Portfolio must contain at least one holding.');
   }
+  if (rawHoldings.length > 20) {
+    throw new Error('Portfolio cannot contain more than 20 holdings.');
+  }
 
+  const seenSymbols = new Set();
   const holdings = rawHoldings.map((h) => {
-    const symbol = String(h.symbol || '').trim().toUpperCase();
-    const amount = Math.round(Number(h.amount || 0));
-    const targetPct = Number(Number(h.targetPct || 0).toFixed(1));
-    if (!symbol || !Number.isFinite(amount) || amount <= 0) {
-      throw new Error(`Invalid holding entry for ${symbol || 'unknown asset'}.`);
+    if (!h || typeof h !== 'object') {
+      throw new Error('Invalid holding object.');
     }
+    const symbol = String(h.symbol || '').trim().toUpperCase();
+    if (!/^[A-Z0-9.-]{1,10}$/.test(symbol)) {
+      throw new Error(`Invalid asset symbol: ${symbol || 'unknown'}.`);
+    }
+    if (seenSymbols.has(symbol)) {
+      throw new Error(`Duplicate holding symbol: ${symbol}.`);
+    }
+    seenSymbols.add(symbol);
+
+    const amount = Math.round(Number(h.amount));
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+      throw new Error(`Invalid holding amount for ${symbol}.`);
+    }
+
+    const rawTarget = h.targetPct === undefined || h.targetPct === null ? 0 : Number(h.targetPct);
+    const targetPct = Number(rawTarget.toFixed(1));
+    if (!Number.isFinite(targetPct) || targetPct < 0 || targetPct > 100) {
+      throw new Error(`Invalid target allocation percentage for ${symbol}.`);
+    }
+
     return { symbol, amount, targetPct };
   });
 
   return {
     name,
     description: String(portfolioData?.description || '').trim().slice(0, 300),
-    benchmark: String(portfolioData?.benchmark || 'SPY (S&P 500 ETF)').trim(),
+    benchmark: String(portfolioData?.benchmark || 'SPY (S&P 500 ETF)').trim().slice(0, 80),
     isSample: Boolean(portfolioData?.isSample),
     holdings,
   };
@@ -152,4 +173,32 @@ export async function deletePortfolio(userId, portfolioId) {
   if (!portfolioId) throw new Error('Portfolio ID is required.');
   const ref = doc(firestore, 'users', userId, 'portfolios', portfolioId);
   await deleteDoc(ref);
+}
+
+/**
+ * Deletes every portfolio document under users/{userId}/portfolios.
+ * Reports exact partial failures instead of silently leaving orphaned data.
+ */
+export async function deleteAllUserPortfolios(userId) {
+  const firestore = ensureDbAndUid(userId);
+  const snapshot = await getDocs(portfoliosCollectionRef(firestore, userId));
+  let deletedCount = 0;
+  const failedIds = [];
+
+  for (const docSnap of snapshot.docs) {
+    try {
+      await deleteDoc(doc(firestore, 'users', userId, 'portfolios', docSnap.id));
+      deletedCount++;
+    } catch {
+      failedIds.push(docSnap.id);
+    }
+  }
+
+  if (failedIds.length > 0) {
+    throw new Error(
+      `Deleted ${deletedCount} portfolio(s), but ${failedIds.length} failed to delete. Account deletion was aborted to avoid orphaned data.`
+    );
+  }
+
+  return { deletedCount, totalCount: snapshot.docs.length };
 }

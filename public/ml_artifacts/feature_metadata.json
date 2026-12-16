@@ -1,0 +1,22 @@
+{
+  "feature_names": [
+    "spy_return",
+    "abs_spy_return",
+    "rolling_vol_20d",
+    "rolling_vol_60d",
+    "drawdown_60d",
+    "return_zscore_20d",
+    "market_dispersion_20d",
+    "avg_corr_20d"
+  ],
+  "descriptions": {
+    "spy_return": "SPY daily simple return",
+    "abs_spy_return": "Absolute SPY daily return magnitude",
+    "rolling_vol_20d": "20-day annualized rolling volatility of SPY",
+    "rolling_vol_60d": "60-day annualized rolling volatility of SPY",
+    "drawdown_60d": "60-day rolling drawdown of SPY",
+    "return_zscore_20d": "20-day rolling return z-score of SPY",
+    "market_dispersion_20d": "20-day average cross-sectional return std dev across 23 assets",
+    "avg_corr_20d": "20-day rolling mean pairwise correlation across 23 assets"
+  }
+}

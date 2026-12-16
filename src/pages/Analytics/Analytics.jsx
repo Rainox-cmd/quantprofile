@@ -10,7 +10,7 @@ import {
   ReferenceLine,
   Cell,
 } from 'recharts';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import {
   DATE_RANGES,
   formatCurrency,
@@ -28,6 +28,7 @@ import ChartTooltip from '../../components/Charts/ChartTooltip';
 import StatCard from '../../components/StatCard/StatCard';
 
 export default function Analytics() {
+  useEnsureMarketData();
   const { activePortfolio, portfoliosLoading, marketData } = usePortfolios();
   const [rangeId, setRangeId] = useState('1Y');
   const [showBenchmark, setShowBenchmark] = useState(true);

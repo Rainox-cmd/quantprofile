@@ -5,6 +5,7 @@ import {
   createPortfolio as fsCreatePortfolio,
   updatePortfolio as fsUpdatePortfolio,
   deletePortfolio as fsDeletePortfolio,
+  deleteAllUserPortfolios as fsDeleteAllUserPortfolios,
   getUserPortfolios,
 } from '../services/portfolioService';
 import { useAuth } from './AuthContext';
@@ -20,13 +21,14 @@ export function PortfolioProvider({ children }) {
   const [activity, setActivity] = useState(RECENT_ACTIVITY);
 
   const [marketData, setMarketData] = useState({
-    loading: true,
+    loading: false,
     error: null,
     metadata: null,
     recordsMap: null,
   });
 
   const fetchMarketData = useCallback(async () => {
+    if (!user?.uid) return null;
     setMarketData((prev) => ({ ...prev, loading: true, error: null }));
     try {
       const { metadata, recordsMap } = await loadAllMarketData();
@@ -36,6 +38,7 @@ export function PortfolioProvider({ children }) {
         metadata,
         recordsMap,
       });
+      return { metadata, recordsMap };
     } catch (err) {
       setMarketData({
         loading: false,
@@ -43,18 +46,22 @@ export function PortfolioProvider({ children }) {
         metadata: null,
         recordsMap: null,
       });
+      return null;
     }
-  }, []);
+  }, [user?.uid]);
 
-  useEffect(() => {
-    fetchMarketData();
-  }, [fetchMarketData]);
+  const ensureMarketData = useCallback(() => {
+    if (!user?.uid) return null;
+    if (marketData.loading || (marketData.recordsMap && !marketData.error)) return null;
+    return fetchMarketData();
+  }, [user?.uid, marketData.loading, marketData.recordsMap, marketData.error, fetchMarketData]);
 
   const refreshPortfolios = useCallback(async () => {
     if (!user?.uid) {
       setPortfolios([]);
       setActivePortfolioId('');
       setPortfoliosError(null);
+      setActivity(RECENT_ACTIVITY);
       return;
     }
 
@@ -188,6 +195,18 @@ export function PortfolioProvider({ children }) {
     }
   };
 
+  const deleteAllUserData = async () => {
+    if (!user?.uid) {
+      throw new Error('Authenticated user ID is required.');
+    }
+    const result = await fsDeleteAllUserPortfolios(user.uid);
+    setPortfolios([]);
+    setActivePortfolioId('');
+    setPortfoliosError(null);
+    setActivity(RECENT_ACTIVITY);
+    return result;
+  };
+
   return (
     <PortfolioContext.Provider
       value={{
@@ -200,11 +219,13 @@ export function PortfolioProvider({ children }) {
         setActivePortfolioId,
         savePortfolio,
         deletePortfolio,
+        deleteAllUserData,
         duplicatePortfolio,
         loadStarterPortfolios,
         activity,
         logActivity,
         marketData,
+        ensureMarketData,
         reloadMarketData: fetchMarketData,
       }}
     >
@@ -219,4 +240,11 @@ export function usePortfolios() {
     throw new Error('usePortfolios must be used within PortfolioProvider');
   }
   return ctx;
+}
+
+export function useEnsureMarketData() {
+  const { ensureMarketData } = usePortfolios();
+  useEffect(() => {
+    ensureMarketData();
+  }, [ensureMarketData]);
 }

@@ -9,7 +9,7 @@ import {
   ArrowUpRight,
   AlertCircle,
 } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   formatCurrency,
@@ -21,6 +21,7 @@ import { SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
 
 export default function Portfolios() {
+  useEnsureMarketData();
   const navigate = useNavigate();
   const {
     portfolios,

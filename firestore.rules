@@ -16,13 +16,42 @@ service cloud.firestore {
         && h.keys().hasAll(['symbol', 'amount', 'targetPct'])
         && h.keys().hasOnly(['symbol', 'amount', 'targetPct'])
         && h.symbol is string
-        && h.symbol.size() >= 1
-        && h.symbol.size() <= 10
+        && h.symbol.matches('^[A-Z0-9.\\-]{1,10}$')
         && h.amount is number
         && h.amount > 0
+        && h.amount <= 1000000000
         && h.targetPct is number
         && h.targetPct >= 0
         && h.targetPct <= 100;
+    }
+
+    // Short-circuits when holdings.size() <= idx so out-of-bounds indices are never accessed
+    function isValidHoldingAt(holdings, idx) {
+      return holdings.size() <= idx || isValidHolding(holdings[idx]);
+    }
+
+    // Firestore Rules lack arbitrary loops; validate every permitted index (0..19)
+    function allHoldingsValid(holdings) {
+      return isValidHoldingAt(holdings, 0)
+        && isValidHoldingAt(holdings, 1)
+        && isValidHoldingAt(holdings, 2)
+        && isValidHoldingAt(holdings, 3)
+        && isValidHoldingAt(holdings, 4)
+        && isValidHoldingAt(holdings, 5)
+        && isValidHoldingAt(holdings, 6)
+        && isValidHoldingAt(holdings, 7)
+        && isValidHoldingAt(holdings, 8)
+        && isValidHoldingAt(holdings, 9)
+        && isValidHoldingAt(holdings, 10)
+        && isValidHoldingAt(holdings, 11)
+        && isValidHoldingAt(holdings, 12)
+        && isValidHoldingAt(holdings, 13)
+        && isValidHoldingAt(holdings, 14)
+        && isValidHoldingAt(holdings, 15)
+        && isValidHoldingAt(holdings, 16)
+        && isValidHoldingAt(holdings, 17)
+        && isValidHoldingAt(holdings, 18)
+        && isValidHoldingAt(holdings, 19);
     }
 
     function isValidPortfolio(data) {
@@ -42,10 +71,12 @@ service cloud.firestore {
         && (!('description' in data) || (data.description is string && data.description.size() <= 300))
         && (!('benchmark' in data) || (data.benchmark is string && data.benchmark.size() <= 80))
         && (!('isSample' in data) || data.isSample is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
         && data.holdings is list
         && data.holdings.size() >= 1
         && data.holdings.size() <= 20
-        && isValidHolding(data.holdings[0]);
+        && allHoldingsValid(data.holdings);
     }
 
     // User-owned portfolios: users/{userId}/portfolios/{portfolioId}

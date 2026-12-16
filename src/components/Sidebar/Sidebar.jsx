@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   Scale,
   GitCompareArrows,
+  BrainCircuit,
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
@@ -23,6 +24,7 @@ export const NAV_ITEMS = [
   { path: '/risk', label: 'Risk Analysis', icon: ShieldAlert },
   { path: '/rebalancing', label: 'Rebalancing', icon: Scale },
   { path: '/comparison', label: 'Portfolio Comparison', icon: GitCompareArrows },
+  { path: '/intelligence', label: 'Intelligence Lab', icon: BrainCircuit },
   { path: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -125,11 +127,11 @@ export default function Sidebar({
 
           {!collapsed && <div className="nav-section-label">Research & Risk</div>}
           {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
-          {renderNavGroup(NAV_ITEMS.slice(3, 7))}
+          {renderNavGroup(NAV_ITEMS.slice(3, 8))}
 
           {!collapsed && <div className="nav-section-label">System</div>}
           {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
-          {renderNavGroup(NAV_ITEMS.slice(7))}
+          {renderNavGroup(NAV_ITEMS.slice(8))}
         </nav>
 
         <div className="sidebar-footer">

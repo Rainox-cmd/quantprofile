@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Save, Trash2, Search, Check, AlertCircle, AlertTriangle, Calculator } from 'lucide-react';
-import { usePortfolios } from '../../context/PortfolioContext';
+import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { useCalculator } from '../../context/CalculatorContext';
 import {
   ASSET_UNIVERSE,
@@ -19,6 +19,7 @@ import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus'
 import AllocationDonutChart from '../../components/Charts/AllocationDonutChart';
 
 export default function PortfolioBuilder() {
+  useEnsureMarketData();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { portfolios, portfoliosLoading, activePortfolio, savePortfolio, marketData } = usePortfolios();

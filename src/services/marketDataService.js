@@ -3,12 +3,21 @@
 // Prevents repeated network fetches and CSV parsing across components.
 // ==========================================================================
 
-import { fetchAssetCSV, fetchMetadata } from '../utils/dataLoader';
+import { fetchAssetCSV, fetchMetadata } from '../utils/dataLoader.js';
 
 const assetCache = new Map();
 let metadataPromise = null;
+let allMarketDataPromise = null;
 
-export const AVAILABLE_SYMBOLS = ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'NVDA', 'SPY'];
+export const AVAILABLE_SYMBOLS = [
+  'AAPL', 'MSFT', 'GOOGL', 'NVDA', 'INTC',
+  'AMZN', 'WMT', 'PG', 'KO',
+  'JPM', 'BAC', 'GS',
+  'JNJ', 'PFE', 'UNH',
+  'CAT', 'BA',
+  'XOM', 'CVX',
+  'SPY', 'QQQ', 'IWM', 'XLK',
+];
 export const BENCHMARK_SYMBOL = 'SPY';
 
 export function loadMetadata() {
@@ -44,10 +53,17 @@ export async function loadMultipleAssets(symbols) {
   return Object.fromEntries(entries);
 }
 
-export async function loadAllMarketData() {
-  const [metadata, recordsMap] = await Promise.all([
-    loadMetadata(),
-    loadMultipleAssets(AVAILABLE_SYMBOLS),
-  ]);
-  return { metadata, recordsMap };
+export function loadAllMarketData() {
+  if (!allMarketDataPromise) {
+    allMarketDataPromise = Promise.all([
+      loadMetadata(),
+      loadMultipleAssets(AVAILABLE_SYMBOLS),
+    ])
+      .then(([metadata, recordsMap]) => ({ metadata, recordsMap }))
+      .catch((err) => {
+        allMarketDataPromise = null;
+        throw err;
+      });
+  }
+  return allMarketDataPromise;
 }

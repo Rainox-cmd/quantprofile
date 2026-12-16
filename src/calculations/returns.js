@@ -28,7 +28,7 @@ export function computeDailyReturns(records) {
  */
 export function sliceRecordsByMonths(records, monthsCount) {
   if (!Array.isArray(records) || records.length === 0) return [];
-  if (!monthsCount || monthsCount >= 24) return records;
+  if (!monthsCount) return records;
 
   const lastDateStr = records[records.length - 1].date;
   const lastDate = new Date(`${lastDateStr}T00:00:00Z`);

@@ -5,49 +5,37 @@
 // ==========================================================================
 
 export const ASSET_UNIVERSE = [
-  {
-    symbol: 'AAPL',
-    name: 'Apple Inc.',
-    assetClass: 'US Equity',
-    sector: 'Technology',
-  },
-  {
-    symbol: 'MSFT',
-    name: 'Microsoft Corporation',
-    assetClass: 'US Equity',
-    sector: 'Technology',
-  },
-  {
-    symbol: 'GOOGL',
-    name: 'Alphabet Inc. (Class A)',
-    assetClass: 'US Equity',
-    sector: 'Communication Services',
-  },
-  {
-    symbol: 'AMZN',
-    name: 'Amazon.com, Inc.',
-    assetClass: 'US Equity',
-    sector: 'Consumer Discretionary',
-  },
-  {
-    symbol: 'NVDA',
-    name: 'NVIDIA Corporation',
-    assetClass: 'US Equity',
-    sector: 'Semiconductors',
-  },
-  {
-    symbol: 'SPY',
-    name: 'SPDR S&P 500 ETF Trust',
-    assetClass: 'Broad Market ETF',
-    sector: 'Index Benchmark',
-  },
+  { symbol: 'AAPL', name: 'Apple Inc.', assetClass: 'US Equity', sector: 'Technology' },
+  { symbol: 'MSFT', name: 'Microsoft Corporation', assetClass: 'US Equity', sector: 'Technology' },
+  { symbol: 'GOOGL', name: 'Alphabet Inc. (Class A)', assetClass: 'US Equity', sector: 'Technology' },
+  { symbol: 'NVDA', name: 'NVIDIA Corporation', assetClass: 'US Equity', sector: 'Technology' },
+  { symbol: 'INTC', name: 'Intel Corporation', assetClass: 'US Equity', sector: 'Technology' },
+  { symbol: 'AMZN', name: 'Amazon.com, Inc.', assetClass: 'US Equity', sector: 'Consumer' },
+  { symbol: 'WMT', name: 'Walmart Inc.', assetClass: 'US Equity', sector: 'Consumer' },
+  { symbol: 'PG', name: 'Procter & Gamble Co.', assetClass: 'US Equity', sector: 'Consumer' },
+  { symbol: 'KO', name: 'Coca-Cola Company', assetClass: 'US Equity', sector: 'Consumer' },
+  { symbol: 'JPM', name: 'JPMorgan Chase & Co.', assetClass: 'US Equity', sector: 'Finance' },
+  { symbol: 'BAC', name: 'Bank of America Corp.', assetClass: 'US Equity', sector: 'Finance' },
+  { symbol: 'GS', name: 'Goldman Sachs Group, Inc.', assetClass: 'US Equity', sector: 'Finance' },
+  { symbol: 'JNJ', name: 'Johnson & Johnson', assetClass: 'US Equity', sector: 'Healthcare' },
+  { symbol: 'PFE', name: 'Pfizer Inc.', assetClass: 'US Equity', sector: 'Healthcare' },
+  { symbol: 'UNH', name: 'UnitedHealth Group Inc.', assetClass: 'US Equity', sector: 'Healthcare' },
+  { symbol: 'CAT', name: 'Caterpillar Inc.', assetClass: 'US Equity', sector: 'Industrial' },
+  { symbol: 'BA', name: 'Boeing Company', assetClass: 'US Equity', sector: 'Industrial' },
+  { symbol: 'XOM', name: 'Exxon Mobil Corporation', assetClass: 'US Equity', sector: 'Energy' },
+  { symbol: 'CVX', name: 'Chevron Corporation', assetClass: 'US Equity', sector: 'Energy' },
+  { symbol: 'SPY', name: 'SPDR S&P 500 ETF Trust', assetClass: 'Broad Market ETF', sector: 'Index Benchmark' },
+  { symbol: 'QQQ', name: 'Invesco QQQ Trust', assetClass: 'Technology ETF', sector: 'Nasdaq-100' },
+  { symbol: 'IWM', name: 'iShares Russell 2000 ETF', assetClass: 'Broad Market ETF', sector: 'Small Cap' },
+  { symbol: 'XLK', name: 'Technology Select Sector SPDR', assetClass: 'Technology ETF', sector: 'Sector ETF' },
 ];
 
 export const DATE_RANGES = [
   { id: '3M', label: '3M', months: 3 },
   { id: '6M', label: '6M', months: 6 },
   { id: '1Y', label: '1Y', months: 12 },
-  { id: '2Y', label: '2Y (Full)', months: 24 },
+  { id: '2Y', label: '2Y', months: 24 },
+  { id: 'ALL', label: '2005–17', months: null },
 ];
 
 export const INITIAL_PORTFOLIOS = [
