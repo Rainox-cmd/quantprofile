@@ -42,8 +42,11 @@ export function computeCustomHistoricalStressTest(
   benchmarkSymbol = 'SPY',
   label = 'Custom Stress Window'
 ) {
-  const weighted = computePortfolioWeights(portfolio?.holdings || []);
+  const weighted = computePortfolioWeights(portfolio?.holdings || []).filter(
+    (h) => Array.isArray(recordsMap?.[h.symbol]) && recordsMap[h.symbol].length >= 2
+  );
   const totalValue = computePortfolioTotalValue(weighted);
+  const coveredHoldings = computePortfolioWeights(weighted);
   if (!weighted.length || totalValue <= 0 || !recordsMap) {
     return {
       name: label,
@@ -60,7 +63,7 @@ export function computeCustomHistoricalStressTest(
     };
   }
 
-  const allSymbols = Array.from(new Set([...weighted.map((h) => h.symbol), benchmarkSymbol]));
+  const allSymbols = Array.from(new Set([...coveredHoldings.map((h) => h.symbol), benchmarkSymbol]));
   const { dates, bySymbol } = alignAssetDates(recordsMap, allSymbols);
   const indices = [];
   for (let i = 0; i < dates.length; i++) {
@@ -92,7 +95,7 @@ export function computeCustomHistoricalStressTest(
 
   for (let k = first + 1; k <= last; k++) {
     let rPort = 0;
-    weighted.forEach((h) => {
+    coveredHoldings.forEach((h) => {
       const prevC = bySymbol[h.symbol][k - 1].close;
       const currC = bySymbol[h.symbol][k].close;
       const r = prevC > 0 ? (currC - prevC) / prevC : 0;
@@ -138,7 +141,7 @@ export function computeCustomHistoricalStressTest(
   }
 
   // Asset-level return & weighted contribution over the stress window
-  const assetContributions = weighted.map((h) => {
+  const assetContributions = coveredHoldings.map((h) => {
     const cStart = bySymbol[h.symbol][first].close;
     const cEnd = bySymbol[h.symbol][last].close;
     const assetReturnPct = cStart > 0 ? ((cEnd - cStart) / cStart) * 100 : 0;
@@ -188,11 +191,14 @@ export function computeHistoricalStressTests(portfolio, recordsMap, benchmarkSym
  * using the sample covariance matrix of aligned daily returns.
  */
 export function computeRiskContributions(portfolio, recordsMap, monthsCount = 24) {
-  const weighted = computePortfolioWeights(portfolio?.holdings || []);
+  const weighted = computePortfolioWeights(portfolio?.holdings || []).filter(
+    (h) => Array.isArray(recordsMap?.[h.symbol]) && recordsMap[h.symbol].length >= 2
+  );
   const totalValue = computePortfolioTotalValue(weighted);
+  const coveredHoldings = computePortfolioWeights(weighted);
   if (!weighted.length || totalValue <= 0 || !recordsMap) return { items: [], portfolioVolPct: 0 };
 
-  const symbols = weighted.map((h) => h.symbol);
+  const symbols = coveredHoldings.map((h) => h.symbol);
   const sliced = {};
   symbols.forEach((s) => {
     sliced[s] = sliceRecordsByMonths(recordsMap[s] || [], monthsCount);
@@ -222,7 +228,7 @@ export function computeRiskContributions(portfolio, recordsMap, monthsCount = 24
     }
   }
 
-  const w = weighted.map((h) => h.weightPct / 100);
+  const w = coveredHoldings.map((h) => h.weightPct / 100);
   const sigmaW = new Array(n).fill(0);
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
@@ -234,7 +240,7 @@ export function computeRiskContributions(portfolio, recordsMap, monthsCount = 24
   for (let i = 0; i < n; i++) portVar += w[i] * sigmaW[i];
   const portVol = Math.sqrt(Math.max(0, portVar));
 
-  const items = weighted.map((h, i) => {
+  const items = coveredHoldings.map((h, i) => {
     const assetVolPct = Math.sqrt(Math.max(0, cov[i][i])) * 100;
     const mctrPct = portVol > 0 ? (sigmaW[i] / portVol) * 100 : 0;
     const riskContribAbs = w[i] * mctrPct;

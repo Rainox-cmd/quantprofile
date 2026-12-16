@@ -1,8 +1,10 @@
 // ==========================================================================
 // Quantfolio Historical Asset Metadata & Initial Portfolios
-// Historical dataset: 2015-11-10 to 2017-11-10 (from public/data/*.csv)
+// Historical dataset: 2005-02-25 to 2017-11-10 (from public/data/*.csv)
 // NOTE: Historical educational simulation only — not live market prices.
 // ==========================================================================
+
+import { computePortfolioTotalValue } from '../calculations/portfolio.js';
 
 export const ASSET_UNIVERSE = [
   { symbol: 'AAPL', name: 'Apple Inc.', assetClass: 'US Equity', sector: 'Technology' },
@@ -94,8 +96,7 @@ export function getAssetBySymbol(symbol) {
 }
 
 export function getPortfolioTotalValue(portfolio) {
-  if (!portfolio?.holdings?.length) return 0;
-  return portfolio.holdings.reduce((sum, h) => sum + Number(h.amount || 0), 0);
+  return computePortfolioTotalValue(portfolio?.holdings || []);
 }
 
 export function getEnrichedHoldings(portfolio, recordsMap = null) {

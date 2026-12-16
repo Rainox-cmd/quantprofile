@@ -49,26 +49,35 @@ export function computeSharpeRatio(dailyReturns, riskFreeAnnual = RISK_FREE_RATE
 export function computeHistoricalCorrelationMatrix(symbols, recordsMap, monthsCount = 24) {
   if (!symbols || symbols.length === 0) return [];
   const slicedMap = {};
+  const coveredSymbols = [];
   symbols.forEach((sym) => {
-    slicedMap[sym] = sliceRecordsByMonths(recordsMap[sym] || [], monthsCount);
+    const sliced = sliceRecordsByMonths(recordsMap?.[sym] || [], monthsCount);
+    slicedMap[sym] = sliced;
+    if (sliced.length >= 2) coveredSymbols.push(sym);
   });
 
-  const { bySymbol } = alignAssetDates(slicedMap, symbols);
+  if (coveredSymbols.length === 0) {
+    return symbols.map(() => symbols.map(() => null));
+  }
+
+  const { bySymbol } = alignAssetDates(slicedMap, coveredSymbols);
+  const coveredSet = new Set(coveredSymbols);
   const returnsBySymbol = symbols.map((sym) =>
-    computeDailyReturns(bySymbol[sym] || []).map((d) => d.dailyReturn)
+    coveredSet.has(sym) ? computeDailyReturns(bySymbol[sym] || []).map((d) => d.dailyReturn) : []
   );
 
   const means = returnsBySymbol.map((arr) =>
     arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0
   );
 
-  return symbols.map((_, i) =>
-    symbols.map((__, j) => {
+  return symbols.map((rowSym, i) =>
+    symbols.map((colSym, j) => {
+      if (!coveredSet.has(rowSym) || !coveredSet.has(colSym)) return null;
       if (i === j) return 1;
       const a = returnsBySymbol[i];
       const b = returnsBySymbol[j];
       const len = Math.min(a.length, b.length);
-      if (len < 2) return 0;
+      if (len < 2) return null;
 
       let num = 0;
       let denA = 0;

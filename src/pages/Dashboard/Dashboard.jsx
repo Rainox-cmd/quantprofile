@@ -23,7 +23,11 @@ import { computeHistoricalPortfolioAnalytics } from '../../calculations/portfoli
 import StatCard from '../../components/StatCard/StatCard';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import {
+  HistoricalCoverageNotice,
+  MarketDataErrorBanner,
+  MarketDataLoadingNotice,
+} from '../../components/Common/MarketDataStatus';
 import PerformanceLineChart from '../../components/Charts/PerformanceLineChart';
 import AllocationDonutChart from '../../components/Charts/AllocationDonutChart';
 
@@ -94,6 +98,7 @@ export default function Dashboard() {
 
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
+      <HistoricalCoverageNotice analytics={analytics} />
 
       {/* 6-Metric KPI Strip */}
       <section className="kpi-strip" aria-label="Portfolio key metrics">

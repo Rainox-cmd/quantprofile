@@ -9,11 +9,16 @@ import {
   getAssetBySymbol,
 } from '../../data/mockData';
 import {
+  addHoldingToDraft,
+  buildSaveablePortfolioPayload,
   computePortfolioBudgetSummary,
+  computePortfolioTotalValue,
   equalizeHoldingsToBudget,
-  normalizePercentagesLargestRemainder,
+  removeHoldingFromDraft,
+  round2,
   updateHoldingByAmount,
   updateHoldingByTargetPct,
+  validatePortfolioDraft,
 } from '../../calculations/portfolio';
 import { SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
@@ -57,15 +62,19 @@ export default function PortfolioBuilder() {
     sourcePortfolio?.description || 'Custom educational allocation.'
   );
   const [rows, setRows] = useState(initialRows);
-  const [totalBudget, setTotalBudget] = useState(() =>
-    initialRows.reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0) || 100000
-  );
+  const [totalBudget, setTotalBudget] = useState(() => {
+    const sum = computePortfolioTotalValue(initialRows);
+    return sum > 0 ? sum : 100000;
+  });
   const [editMode, setEditMode] = useState('amount'); // 'amount' | 'percent'
 
   const [assetQuery, setAssetQuery] = useState('');
+  const [customSymbol, setCustomSymbol] = useState('');
+  const [customAmount, setCustomAmount] = useState('');
+  const [customError, setCustomError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState('');
   const [validationError, setValidationError] = useState('');
-  const [budgetWarning, setBudgetWarning] = useState('');
+  const [capNotice, setCapNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
   // Sync when switching between ?new=1 and ?id=...
@@ -80,21 +89,23 @@ export default function PortfolioBuilder() {
       setDescription('Custom educational allocation.');
       setRows(starter);
       setTotalBudget(100000);
-      setBudgetWarning('');
+      setCapNotice('');
+      setCustomError('');
       setValidationError('');
       setSaveSuccess('');
     } else if (sourcePortfolio) {
       const nextRows = sourcePortfolio.holdings.map((h) => ({
         symbol: h.symbol,
-        amount: Number(h.amount),
+        amount: round2(h.amount),
       }));
-      const sum = nextRows.reduce((s, r) => s + Math.max(0, r.amount), 0);
+      const sum = computePortfolioTotalValue(nextRows);
       setEditingId(sourcePortfolio.id);
       setName(sourcePortfolio.name);
       setDescription(sourcePortfolio.description || '');
       setRows(nextRows);
       setTotalBudget(sum > 0 ? sum : 100000);
-      setBudgetWarning('');
+      setCapNotice('');
+      setCustomError('');
       setValidationError('');
       setSaveSuccess('');
     }
@@ -106,18 +117,16 @@ export default function PortfolioBuilder() {
     const asset = getAssetBySymbol(paramAsset);
     if (!asset) return;
     setRows((prev) => {
-      if (prev.some((r) => r.symbol === asset.symbol)) return prev;
-      const used = prev.reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0);
-      const avail = Math.max(0, totalBudget - used);
-      const defaultAlloc = avail > 0 ? Math.min(10000, avail) : 0;
-      return [...prev, { symbol: asset.symbol, amount: defaultAlloc }];
+      const res = addHoldingToDraft(prev, asset.symbol, 0);
+      return res.holdings;
     });
   }, [paramAsset]);
 
-  const budgetSummary = useMemo(
-    () => computePortfolioBudgetSummary(rows, totalBudget),
-    [rows, totalBudget]
+  const draftValidation = useMemo(
+    () => validatePortfolioDraft({ name, holdings: rows, totalBudget }),
+    [name, rows, totalBudget]
   );
+  const budgetSummary = draftValidation.budgetSummary;
 
   const enrichedRows = useMemo(() => {
     return budgetSummary.items.map((item) => {
@@ -161,79 +170,76 @@ export default function PortfolioBuilder() {
   const handleBudgetChange = (rawVal) => {
     setSaveSuccess('');
     setValidationError('');
-    setBudgetWarning('');
-    const nextBudget = Math.max(0, Number(rawVal) || 0);
+    setCapNotice('');
+    const parsed = Number(rawVal);
+    const nextBudget = rawVal === '' ? 0 : Number.isFinite(parsed) ? Math.max(0, round2(parsed)) : 0;
     setTotalBudget(nextBudget);
-    if (budgetSummary.allocatedAmount > nextBudget + 0.01) {
-      setBudgetWarning(
-        `Allocated amount (${formatCurrency(
-          budgetSummary.allocatedAmount
-        )}) exceeds your new budget by ${formatCurrency(
-          budgetSummary.allocatedAmount - nextBudget
-        )}. Increase the budget or reduce an asset.`
-      );
-    }
   };
 
   const handleAddAsset = (symbol) => {
     setValidationError('');
     setSaveSuccess('');
-    setBudgetWarning('');
-    if (rows.some((r) => r.symbol === symbol)) return;
+    setCapNotice('');
+    setCustomError('');
+    setRows((prev) => {
+      const res = addHoldingToDraft(prev, symbol, 0);
+      return res.holdings;
+    });
+  };
 
-    const avail = Math.max(0, budgetSummary.remainingBudget);
-    const initialAmt = avail > 0 ? Math.min(10000, avail) : 0;
-    setRows((prev) => [...prev, { symbol, amount: initialAmt }]);
-    if (avail <= 0) {
-      setBudgetWarning(
-        `${symbol} was added with $0 because 100% of your budget is already allocated. Reduce another asset or increase your total budget to fund it.`
-      );
+  const handleAddCustomAsset = () => {
+    setValidationError('');
+    setSaveSuccess('');
+    setCapNotice('');
+    setCustomError('');
+    const check = addHoldingToDraft(rows, customSymbol, customAmount === '' ? 0 : customAmount);
+    if (!check.added) {
+      setCustomError(check.error);
+      return;
     }
+    setRows((prev) => addHoldingToDraft(prev, check.symbol, check.amount).holdings);
+    setCustomSymbol('');
+    setCustomAmount('');
   };
 
   const handleRemoveAsset = (symbol) => {
     setValidationError('');
     setSaveSuccess('');
-    setBudgetWarning('');
-    setRows((prev) => prev.filter((r) => r.symbol !== symbol));
+    setCapNotice('');
+    setCustomError('');
+    setRows((prev) => removeHoldingFromDraft(prev, symbol));
   };
 
   const handleAmountChange = (symbol, rawValue) => {
     setValidationError('');
     setSaveSuccess('');
-    const res = updateHoldingByAmount(rows, symbol, rawValue, totalBudget);
-    setRows(res.holdings);
-    if (res.exceedsBudget) {
-      setBudgetWarning(
-        `${symbol} cannot exceed the remaining budget. Capped at ${formatCurrency(
-          res.maxForAsset
-        )} (exceeded by ${formatCurrency(res.excessAmount)}).`
-      );
-    } else {
-      setBudgetWarning('');
-    }
+    const check = updateHoldingByAmount(rows, symbol, rawValue, totalBudget);
+    setCapNotice(
+      check.exceedsBudget
+        ? `${symbol} cannot exceed remaining budget (${formatCurrency(check.maxForAsset)} max; exceeded by ${formatCurrency(check.excessAmount)}).`
+        : ''
+    );
+    setRows((prev) => updateHoldingByAmount(prev, symbol, rawValue, totalBudget).holdings);
   };
 
   const handleWeightChange = (symbol, rawPct) => {
     setValidationError('');
     setSaveSuccess('');
-    const res = updateHoldingByTargetPct(rows, symbol, rawPct, totalBudget);
-    setRows(res.holdings);
-    if (res.exceedsBudget) {
-      setBudgetWarning(
-        `${symbol} target allocation cannot exceed ${res.maxPctForAsset.toFixed(
-          1
-        )}% (${formatCurrency(res.maxForAsset)}) without exceeding 100% of your portfolio budget.`
-      );
-    } else {
-      setBudgetWarning('');
-    }
+    const check = updateHoldingByTargetPct(rows, symbol, rawPct, totalBudget);
+    setCapNotice(
+      check.exceedsBudget
+        ? `${symbol} target allocation cannot exceed ${check.maxPctForAsset.toFixed(1)}% (${formatCurrency(check.maxForAsset)}) without exceeding 100% of your portfolio budget.`
+        : ''
+    );
+    setRows((prev) => updateHoldingByTargetPct(prev, symbol, rawPct, totalBudget).holdings);
   };
 
   const handleEqualWeight = () => {
-    if (!rows.length || totalBudget <= 0) return;
-    setRows((prev) => equalizeHoldingsToBudget(prev, totalBudget));
-    setBudgetWarning('');
+    const budget = Math.max(0, round2(totalBudget));
+    if (budget <= 0) return;
+    setRows((prev) => (prev.length > 0 ? equalizeHoldingsToBudget(prev, budget) : prev));
+    setCapNotice('');
+    setCustomError('');
     setValidationError('');
     setSaveSuccess('');
   };
@@ -242,57 +248,25 @@ export default function PortfolioBuilder() {
     e.preventDefault();
     setSaveSuccess('');
     setValidationError('');
+    setCapNotice('');
 
-    if (!name.trim()) {
-      setValidationError('Portfolio name is required.');
-      return;
-    }
-    if (totalBudget <= 0) {
-      setValidationError('Total portfolio budget must be greater than $0.');
-      return;
-    }
-    if (rows.length === 0) {
-      setValidationError('Add at least one historical asset to save the portfolio.');
-      return;
-    }
-    if (budgetSummary.isOverBudget) {
-      setValidationError(
-        'Total allocated amount exceeds your portfolio budget. Adjust holdings or increase the budget before saving.'
-      );
-      return;
-    }
-    const fundedRows = enrichedRows.filter((r) => r.amount > 0);
-    if (fundedRows.length === 0) {
-      setValidationError('Allocate a positive amount to at least one asset before saving.');
+    if (!draftValidation.canSave) {
+      setValidationError(draftValidation.errors[0]);
       return;
     }
 
-    const targetPcts = normalizePercentagesLargestRemainder(
-      fundedRows.map((r) => r.amount),
-      1
-    );
+    const payload = buildSaveablePortfolioPayload({
+      id: editingId,
+      name,
+      description,
+      holdings: rows,
+    });
 
     setSaving(true);
     try {
-      const saved = await savePortfolio({
-        id: editingId,
-        name: name.trim(),
-        description: description.trim(),
-        isSample: false,
-        holdings: fundedRows.map((r, idx) => ({
-          symbol: r.symbol,
-          amount: Number(r.amount.toFixed(2)),
-          targetPct: targetPcts[idx],
-        })),
-      });
-
-      const savedTotal = Number(
-        saved.holdings.reduce((s, h) => s + Number(h.amount || 0), 0).toFixed(2)
-      );
+      const saved = await savePortfolio(payload);
       setEditingId(saved.id);
-      setRows(saved.holdings.map((h) => ({ symbol: h.symbol, amount: Number(h.amount) })));
-      if (savedTotal > 0) setTotalBudget(savedTotal);
-      setBudgetWarning('');
+      setRows(saved.holdings.map((h) => ({ symbol: h.symbol, amount: round2(h.amount) })));
       setSaveSuccess(`Saved "${saved.name}" to Cloud Firestore.`);
     } catch (err) {
       setValidationError(err?.message || 'Unable to save portfolio to Cloud Firestore.');
@@ -312,7 +286,7 @@ export default function PortfolioBuilder() {
     : 'var(--accent-primary)';
 
   return (
-    <form onSubmit={handleSave}>
+    <form onSubmit={handleSave} noValidate>
       <div className="page-header">
         <div className="page-header-meta">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -345,7 +319,7 @@ export default function PortfolioBuilder() {
             type="button"
             className="btn btn-secondary"
             onClick={handleEqualWeight}
-            disabled={rows.length < 2 || totalBudget <= 0}
+            disabled={rows.length < 1 || totalBudget <= 0}
           >
             Equal Weight (100%)
           </button>
@@ -382,8 +356,8 @@ export default function PortfolioBuilder() {
             <input
               id="pf-total-budget"
               type="number"
-              min="100"
-              step="1000"
+              min="0"
+              step="any"
               className="input num"
               style={{ fontWeight: 600, fontSize: 14 }}
               value={totalBudget}
@@ -399,7 +373,7 @@ export default function PortfolioBuilder() {
               {formatCurrency(budgetSummary.allocatedAmount)}
             </div>
             <div className="text-secondary num" style={{ fontSize: 11.5 }}>
-              {budgetSummary.allocatedPct.toFixed(1)}% of budget used
+              {budgetSummary.allocatedPct.toFixed(2)}% of budget used
             </div>
           </div>
 
@@ -420,7 +394,7 @@ export default function PortfolioBuilder() {
               {formatCurrency(budgetSummary.remainingBudget)}
             </div>
             <div className="text-secondary num" style={{ fontSize: 11.5 }}>
-              {budgetSummary.availablePct.toFixed(1)}% available to allocate
+              {budgetSummary.availablePct.toFixed(2)}% available to allocate
             </div>
           </div>
 
@@ -428,7 +402,7 @@ export default function PortfolioBuilder() {
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5 }}>
               <span className="text-secondary">Budget Progress</span>
               <span className="num" style={{ fontWeight: 600 }}>
-                {budgetSummary.allocatedPct.toFixed(1)}% / 100%
+                {budgetSummary.allocatedPct.toFixed(2)}% / 100.00%
               </span>
             </div>
             <div
@@ -465,7 +439,7 @@ export default function PortfolioBuilder() {
         </div>
       </section>
 
-      {budgetWarning && (
+      {(budgetSummary.isOverBudget || capNotice) && (
         <div
           className="surface-card"
           role="alert"
@@ -482,7 +456,15 @@ export default function PortfolioBuilder() {
           }}
         >
           <AlertTriangle size={15} style={{ flexShrink: 0 }} />
-          <span>{budgetWarning}</span>
+          <span>
+            {budgetSummary.isOverBudget
+              ? `Total allocated amount (${formatCurrency(
+                  budgetSummary.allocatedAmount
+                )}) exceeds your portfolio budget (${formatCurrency(
+                  budgetSummary.totalBudget
+                )}). Reduce holding amounts, click Equal Weight (100%), or increase the budget.`
+              : capNotice}
+          </span>
         </div>
       )}
 
@@ -668,7 +650,7 @@ export default function PortfolioBuilder() {
                               type="number"
                               min="0"
                               max={row.maxAllowedAmount}
-                              step="500"
+                              step="any"
                               className="input num"
                               style={{ width: 122, textAlign: 'right', height: 30 }}
                               value={row.amount}
@@ -687,7 +669,7 @@ export default function PortfolioBuilder() {
                               type="number"
                               min="0"
                               max="100"
-                              step="0.5"
+                              step="any"
                               className="input num"
                               style={{ width: 84, textAlign: 'right', height: 30 }}
                               value={row.allocationPct}
@@ -696,7 +678,7 @@ export default function PortfolioBuilder() {
                             />
                           ) : (
                             <span className="num" style={{ fontWeight: 600 }}>
-                              {row.allocationPct.toFixed(1)}%
+                              {row.allocationPct.toFixed(2)}%
                             </span>
                           )}
                         </td>
@@ -753,6 +735,61 @@ export default function PortfolioBuilder() {
                 value={assetQuery}
                 onChange={(e) => setAssetQuery(e.target.value)}
               />
+            </div>
+
+            <div
+              className="surface-card-secondary"
+              style={{
+                padding: '10px',
+                marginBottom: 10,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 6,
+              }}
+            >
+              <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Add Custom Stock
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  className="input mono"
+                  style={{ flex: '1 1 95px', textTransform: 'uppercase' }}
+                  placeholder="Ticker (e.g. TSLA)"
+                  value={customSymbol}
+                  onChange={(e) => {
+                    setCustomSymbol(e.target.value.toUpperCase());
+                    setCustomError('');
+                  }}
+                  aria-label="Custom stock symbol"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  className="input num"
+                  style={{ flex: '1 1 95px' }}
+                  placeholder="Amount (0)"
+                  value={customAmount}
+                  onChange={(e) => {
+                    setCustomAmount(e.target.value);
+                    setCustomError('');
+                  }}
+                  aria-label="Custom stock initial investment amount"
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleAddCustomAsset}
+                >
+                  <Plus size={13} /> Add
+                </button>
+              </div>
+              {customError && (
+                <div role="alert" style={{ fontSize: 11.5, color: 'var(--color-negative)' }}>
+                  {customError}
+                </div>
+              )}
             </div>
 
             <div

@@ -20,11 +20,22 @@ import {
 import { computeRiskContributions } from '../../calculations/intelligence';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import {
+  HistoricalCoverageNotice,
+  MarketDataErrorBanner,
+  MarketDataLoadingNotice,
+} from '../../components/Common/MarketDataStatus';
 import StatCard from '../../components/StatCard/StatCard';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 function getCorrelationCellStyle(corr) {
+  if (corr === null || corr === undefined) {
+    return {
+      backgroundColor: 'transparent',
+      color: 'var(--text-muted)',
+      border: '1px solid var(--crystal-border)',
+    };
+  }
   if (corr >= 0.99) {
     return {
       backgroundColor: 'var(--glass-secondary-bg)',
@@ -136,6 +147,7 @@ export default function RiskAnalysis() {
 
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
+      <HistoricalCoverageNotice analytics={analytics} />
 
       {/* Risk KPI Row */}
       <section className="grid-4-col" style={{ marginBottom: 16 }}>
@@ -336,7 +348,7 @@ export default function RiskAnalysis() {
                       {rowSym}
                     </td>
                     {symbols.map((colSym, j) => {
-                      const val = corrMatrix[i]?.[j] ?? 0;
+                      const val = corrMatrix[i]?.[j] ?? null;
                       const cellStyle = getCorrelationCellStyle(val);
                       return (
                         <td
@@ -349,7 +361,7 @@ export default function RiskAnalysis() {
                             borderRadius: 4,
                           }}
                         >
-                          {val.toFixed(2)}
+                          {val === null ? 'N/A' : val.toFixed(2)}
                         </td>
                       );
                     })}

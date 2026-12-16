@@ -16,16 +16,41 @@ import {
   RISK_FREE_RATE_ANNUAL,
 } from './risk.js';
 
+export const MAX_HOLDINGS_COUNT = 20;
+export const MAX_HOLDING_AMOUNT = 1000000000;
+export const SYMBOL_REGEX = /^[A-Z0-9.-]{1,10}$/;
+
+export function toMinorUnits(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return 0;
+  return Math.round((num + Number.EPSILON) * 100);
+}
+
+export function fromMinorUnits(minorUnits) {
+  return Number((minorUnits / 100).toFixed(2));
+}
+
+export function round2(num) {
+  return fromMinorUnits(toMinorUnits(num));
+}
+
 export function computePortfolioTotalValue(holdings) {
   if (!Array.isArray(holdings) || holdings.length === 0) return 0;
-  return holdings.reduce((sum, h) => sum + Math.max(0, Number(h.amount || 0)), 0);
+  const totalMinor = holdings.reduce(
+    (sum, h) => sum + Math.max(0, toMinorUnits(h?.amount || 0)),
+    0
+  );
+  return fromMinorUnits(totalMinor);
 }
 
 export function computePortfolioWeights(holdings) {
-  const total = computePortfolioTotalValue(holdings);
+  const totalMinor = Array.isArray(holdings)
+    ? holdings.reduce((sum, h) => sum + Math.max(0, toMinorUnits(h?.amount || 0)), 0)
+    : 0;
   return (holdings || []).map((h) => {
-    const amount = Math.max(0, Number(h.amount || 0));
-    const weightPct = total > 0 ? (amount / total) * 100 : 0;
+    const minor = Math.max(0, toMinorUnits(h?.amount || 0));
+    const amount = fromMinorUnits(minor);
+    const weightPct = totalMinor > 0 ? (minor / totalMinor) * 100 : 0;
     return {
       ...h,
       amount,
@@ -58,10 +83,45 @@ export function computeHistoricalPortfolioAnalytics(
       riskFreeRatePct: RISK_FREE_RATE_ANNUAL * 100,
       dateRange: null,
       tradingDays: 0,
+      hasHistoricalData: false,
+      coveredWeightPct: 0,
+      excludedSymbols: weightedHoldings.map((h) => h.symbol),
     };
   }
 
-  const holdingSymbols = weightedHoldings.map((h) => h.symbol);
+  const historicalHoldings = weightedHoldings.filter(
+    (h) => Array.isArray(recordsMap[h.symbol]) && recordsMap[h.symbol].length >= 2
+  );
+  const excludedSymbols = weightedHoldings
+    .filter((h) => !Array.isArray(recordsMap[h.symbol]) || recordsMap[h.symbol].length < 2)
+    .map((h) => h.symbol);
+  const historicalWeightSum = historicalHoldings.reduce((s, h) => s + h.weightPct, 0);
+  const coveredWeightPct = round2(historicalWeightSum);
+
+  if (!historicalHoldings.length || historicalWeightSum <= 0) {
+    return {
+      series: [],
+      totalReturnPct: 0,
+      benchmarkReturnPct: 0,
+      lastDayReturnPct: 0,
+      annualizedVolPct: 0,
+      maxDrawdownPct: 0,
+      sharpeRatio: 0,
+      riskFreeRatePct: RISK_FREE_RATE_ANNUAL * 100,
+      dateRange: null,
+      tradingDays: 0,
+      hasHistoricalData: false,
+      coveredWeightPct: 0,
+      excludedSymbols,
+    };
+  }
+
+  const normalizedHistHoldings = historicalHoldings.map((h) => ({
+    ...h,
+    normWeight: h.weightPct / historicalWeightSum,
+  }));
+
+  const holdingSymbols = normalizedHistHoldings.map((h) => h.symbol);
   const allSymbols = Array.from(new Set([...holdingSymbols, benchmarkSymbol]));
 
   const slicedMap = {};
@@ -82,6 +142,9 @@ export function computeHistoricalPortfolioAnalytics(
       riskFreeRatePct: RISK_FREE_RATE_ANNUAL * 100,
       dateRange: null,
       tradingDays: 0,
+      hasHistoricalData: false,
+      coveredWeightPct: 0,
+      excludedSymbols,
     };
   }
 
@@ -113,9 +176,9 @@ export function computeHistoricalPortfolioAnalytics(
 
   for (let i = 0; i < numReturnDays; i++) {
     let portDaily = 0;
-    weightedHoldings.forEach((h) => {
+    normalizedHistHoldings.forEach((h) => {
       const r = dailyBySymbol[h.symbol]?.[i]?.dailyReturn ?? 0;
-      portDaily += (h.weightPct / 100) * r;
+      portDaily += h.normWeight * r;
     });
 
     const benchDaily = benchmarkDaily[i]?.dailyReturn ?? 0;
@@ -158,11 +221,10 @@ export function computeHistoricalPortfolioAnalytics(
     riskFreeRatePct: RISK_FREE_RATE_ANNUAL * 100,
     dateRange: { start: dates[0], end: dates[dates.length - 1] },
     tradingDays: dates.length,
+    hasHistoricalData: true,
+    coveredWeightPct,
+    excludedSymbols,
   };
-}
-
-function round2(num) {
-  return Math.round((Number(num || 0) + Number.EPSILON) * 100) / 100;
 }
 
 /**
@@ -238,41 +300,105 @@ export function equalizeHoldingsToBudget(holdings, totalBudget) {
 }
 
 /**
- * Computes portfolio budget summary & per-asset budget capacity.
+ * Validates and adds a holding (built-in or custom) without altering existing holdings
+ * or changing totalBudget. Defaults initial investment to 0 unless explicitly supplied.
+ */
+export function addHoldingToDraft(holdings, rawSymbol, rawInitialAmount = 0) {
+  const list = Array.isArray(holdings) ? holdings : [];
+  const symbol = String(rawSymbol || '').trim().toUpperCase();
+  if (!SYMBOL_REGEX.test(symbol)) {
+    return {
+      holdings: list,
+      error: 'Ticker symbol must be 1–10 characters using A–Z, 0–9, "." or "-".',
+      added: false,
+    };
+  }
+  if (list.some((h) => String(h.symbol || '').toUpperCase() === symbol)) {
+    return {
+      holdings: list,
+      error: `${symbol} is already in this portfolio.`,
+      added: false,
+    };
+  }
+  if (list.length >= MAX_HOLDINGS_COUNT) {
+    return {
+      holdings: list,
+      error: `A portfolio can hold at most ${MAX_HOLDINGS_COUNT} assets.`,
+      added: false,
+    };
+  }
+
+  const parsedAmt = Number(rawInitialAmount);
+  if (rawInitialAmount !== '' && rawInitialAmount !== null && rawInitialAmount !== undefined) {
+    if (!Number.isFinite(parsedAmt) || parsedAmt < 0 || parsedAmt > MAX_HOLDING_AMOUNT) {
+      return {
+        holdings: list,
+        error: `Initial investment for ${symbol} must be between 0 and ${MAX_HOLDING_AMOUNT.toLocaleString()}.`,
+        added: false,
+      };
+    }
+  }
+
+  const amount = Math.max(0, round2(Number.isFinite(parsedAmt) ? parsedAmt : 0));
+  return {
+    holdings: [...list, { symbol, amount }],
+    error: null,
+    added: true,
+    symbol,
+    amount,
+  };
+}
+
+/**
+ * Removes a holding without modifying remaining holdings or totalBudget.
+ */
+export function removeHoldingFromDraft(holdings, symbol) {
+  const target = String(symbol || '').trim().toUpperCase();
+  return (Array.isArray(holdings) ? holdings : []).filter(
+    (h) => String(h.symbol || '').trim().toUpperCase() !== target
+  );
+}
+
+/**
+ * Computes portfolio budget summary & per-asset budget capacity using integer minor units.
  * Formula: allocationPct = assetInvestment / totalBudget * 100
  */
 export function computePortfolioBudgetSummary(holdings, totalBudget = 0) {
-  const budget = Math.max(0, round2(totalBudget));
+  const budgetMinor = Math.max(0, toMinorUnits(totalBudget));
+  const budget = fromMinorUnits(budgetMinor);
   const list = Array.isArray(holdings) ? holdings : [];
-  const allocatedAmount = round2(
-    list.reduce((sum, h) => sum + Math.max(0, Number(h.amount || 0)), 0)
-  );
-  const rawRemaining = round2(budget - allocatedAmount);
-  const remainingBudget = Math.abs(rawRemaining) < 0.005 ? 0 : rawRemaining;
-  const isOverBudget = allocatedAmount > budget + 0.01;
-  const isComplete = budget > 0 && Math.abs(remainingBudget) <= 0.01;
+
+  const holdingMinors = list.map((h) => Math.max(0, toMinorUnits(h?.amount || 0)));
+  const allocatedMinor = holdingMinors.reduce((sum, m) => sum + m, 0);
+  const remainingMinor = budgetMinor - allocatedMinor;
+
+  const allocatedAmount = fromMinorUnits(allocatedMinor);
+  const remainingBudget = fromMinorUnits(remainingMinor);
+  const isOverBudget = allocatedMinor > budgetMinor;
+  const isComplete = budgetMinor > 0 && remainingMinor === 0;
+  const hasZeroHoldings = holdingMinors.some((m) => m === 0);
 
   const allocatedPct = isComplete
     ? 100
-    : budget > 0
-    ? round2((allocatedAmount / budget) * 100)
+    : budgetMinor > 0
+    ? round2((allocatedMinor / budgetMinor) * 100)
     : 0;
-  const availablePct = isComplete ? 0 : round2(Math.max(0, 100 - allocatedPct));
+  const availablePct = isComplete || isOverBudget ? 0 : round2(Math.max(0, 100 - allocatedPct));
 
-  const rawAmounts = list.map((h) => Math.max(0, round2(h.amount)));
-  const normalizedPcts = isComplete
-    ? normalizePercentagesLargestRemainder(rawAmounts, 2)
-    : null;
+  const rawAmounts = holdingMinors.map((m) => fromMinorUnits(m));
+  const normalizedPcts =
+    isComplete && allocatedMinor > 0 ? normalizePercentagesLargestRemainder(rawAmounts, 2) : null;
 
   const items = list.map((h, idx) => {
     const amount = rawAmounts[idx];
     const allocationPct = normalizedPcts
       ? normalizedPcts[idx]
-      : budget > 0
-      ? round2((amount / budget) * 100)
+      : budgetMinor > 0
+      ? round2((holdingMinors[idx] / budgetMinor) * 100)
       : 0;
-    const maxAdditional = round2(Math.max(0, remainingBudget));
-    const maxAllowedAmount = round2(amount + maxAdditional);
+    const maxAdditionalMinor = Math.max(0, remainingMinor);
+    const maxAdditional = fromMinorUnits(maxAdditionalMinor);
+    const maxAllowedAmount = fromMinorUnits(holdingMinors[idx] + maxAdditionalMinor);
     return {
       ...h,
       amount,
@@ -290,7 +416,104 @@ export function computePortfolioBudgetSummary(holdings, totalBudget = 0) {
     availablePct,
     isOverBudget,
     isComplete,
+    hasZeroHoldings,
     items,
+  };
+}
+
+/**
+ * Authoritative draft validation for Portfolio Builder based on underlying monetary
+ * minor units, never rounded display percentages.
+ */
+export function validatePortfolioDraft({ name, holdings, totalBudget }) {
+  const summary = computePortfolioBudgetSummary(holdings, totalBudget);
+  const list = Array.isArray(holdings) ? holdings : [];
+  const errors = [];
+  const warnings = [];
+
+  if (!String(name || '').trim()) {
+    errors.push('Portfolio name is required.');
+  } else if (String(name || '').trim().length > 100) {
+    errors.push('Portfolio name must be 100 characters or fewer.');
+  }
+
+  if (summary.totalBudget <= 0) {
+    errors.push('Total portfolio budget must be greater than $0.');
+  }
+
+  if (list.length === 0) {
+    errors.push('Add at least one asset to save the portfolio.');
+  } else if (list.length > MAX_HOLDINGS_COUNT) {
+    errors.push(`Portfolio cannot contain more than ${MAX_HOLDINGS_COUNT} holdings.`);
+  }
+
+  const seen = new Set();
+  list.forEach((h) => {
+    const sym = String(h?.symbol || '').trim().toUpperCase();
+    if (!SYMBOL_REGEX.test(sym)) {
+      errors.push(`Invalid ticker symbol: ${sym || 'unknown'}.`);
+    } else if (seen.has(sym)) {
+      errors.push(`Duplicate holding symbol: ${sym}.`);
+    }
+    seen.add(sym);
+
+    const amt = Number(h?.amount);
+    if (!Number.isFinite(amt) || amt < 0 || amt > MAX_HOLDING_AMOUNT) {
+      errors.push(`Invalid investment amount for ${sym || 'holding'}.`);
+    }
+  });
+
+  if (summary.isOverBudget) {
+    errors.push(
+      `Total allocated investment exceeds your portfolio budget by ${fromMinorUnits(
+        toMinorUnits(summary.allocatedAmount) - toMinorUnits(summary.totalBudget)
+      ).toLocaleString()}. Reduce holding amounts or increase your budget.`
+    );
+  }
+
+  if (summary.hasZeroHoldings) {
+    errors.push(
+      'One or more holdings currently have a $0 investment amount. Assign an amount, click Equal Weight (100%), or remove $0 holdings before saving.'
+    );
+  }
+
+  if (!summary.isOverBudget && summary.remainingBudget > 0 && list.length > 0) {
+    warnings.push(
+      `${summary.availablePct.toFixed(2)}% of your portfolio budget remains unallocated.`
+    );
+  }
+
+  return {
+    budgetSummary: summary,
+    errors,
+    warnings,
+    canSave: errors.length === 0,
+  };
+}
+
+/**
+ * Builds the normalized payload for Cloud Firestore persistence from validated draft state.
+ */
+export function buildSaveablePortfolioPayload({ id, name, description, holdings }) {
+  const list = Array.isArray(holdings) ? holdings : [];
+  const cleanHoldings = list.map((h) => ({
+    symbol: String(h.symbol || '').trim().toUpperCase(),
+    amount: round2(h.amount),
+  }));
+  const targetPcts = normalizePercentagesLargestRemainder(
+    cleanHoldings.map((h) => h.amount),
+    1
+  );
+  return {
+    id,
+    name: String(name || '').trim(),
+    description: String(description || '').trim(),
+    isSample: false,
+    holdings: cleanHoldings.map((h, idx) => ({
+      symbol: h.symbol,
+      amount: h.amount,
+      targetPct: targetPcts[idx],
+    })),
   };
 }
 
@@ -299,18 +522,21 @@ export function computePortfolioBudgetSummary(holdings, totalBudget = 0) {
  * Prevents total allocated amount from exceeding totalBudget.
  */
 export function updateHoldingByAmount(holdings, symbol, rawAmount, totalBudget) {
-  const budget = Math.max(0, round2(totalBudget));
-  const cleanAmount = Math.max(0, round2(Number.isFinite(Number(rawAmount)) ? Number(rawAmount) : 0));
-
-  const otherAllocated = round2(
-    (holdings || [])
-      .filter((h) => h.symbol !== symbol)
-      .reduce((sum, h) => sum + Math.max(0, Number(h.amount || 0)), 0)
+  const budgetMinor = Math.max(0, toMinorUnits(totalBudget));
+  const budget = fromMinorUnits(budgetMinor);
+  const parsed = Number(rawAmount);
+  const cleanMinor = Math.max(
+    0,
+    toMinorUnits(Number.isFinite(parsed) ? Math.min(parsed, MAX_HOLDING_AMOUNT) : 0)
   );
-  const maxForAsset = round2(Math.max(0, budget - otherAllocated));
-  const exceedsBudget = cleanAmount > maxForAsset + 0.01;
-  const excessAmount = exceedsBudget ? round2(cleanAmount - maxForAsset) : 0;
-  const appliedAmount = exceedsBudget ? maxForAsset : cleanAmount;
+
+  const otherMinor = (holdings || [])
+    .filter((h) => h.symbol !== symbol)
+    .reduce((sum, h) => sum + Math.max(0, toMinorUnits(h?.amount || 0)), 0);
+  const maxMinor = Math.max(0, budgetMinor - otherMinor);
+  const exceedsBudget = cleanMinor > maxMinor;
+  const excessAmount = exceedsBudget ? fromMinorUnits(cleanMinor - maxMinor) : 0;
+  const appliedAmount = fromMinorUnits(exceedsBudget ? maxMinor : cleanMinor);
 
   const nextHoldings = (holdings || []).map((h) =>
     h.symbol === symbol ? { ...h, amount: appliedAmount } : h
@@ -321,7 +547,7 @@ export function updateHoldingByAmount(holdings, symbol, rawAmount, totalBudget) 
     budgetSummary: computePortfolioBudgetSummary(nextHoldings, budget),
     exceedsBudget,
     excessAmount,
-    maxForAsset,
+    maxForAsset: fromMinorUnits(maxMinor),
   };
 }
 
@@ -330,21 +556,22 @@ export function updateHoldingByAmount(holdings, symbol, rawAmount, totalBudget) 
  * Formula: assetInvestment = totalBudget * targetPct / 100
  */
 export function updateHoldingByTargetPct(holdings, symbol, rawPct, totalBudget) {
-  const budget = Math.max(0, round2(totalBudget));
-  const cleanPct = Math.max(0, round2(Number.isFinite(Number(rawPct)) ? Number(rawPct) : 0));
+  const budgetMinor = Math.max(0, toMinorUnits(totalBudget));
+  const budget = fromMinorUnits(budgetMinor);
+  const parsedPct = Number(rawPct);
+  const cleanPct = Math.max(0, Number.isFinite(parsedPct) ? parsedPct : 0);
 
-  const otherAllocated = round2(
-    (holdings || [])
-      .filter((h) => h.symbol !== symbol)
-      .reduce((sum, h) => sum + Math.max(0, Number(h.amount || 0)), 0)
-  );
-  const maxForAsset = round2(Math.max(0, budget - otherAllocated));
-  const maxPctForAsset = budget > 0 ? round2((maxForAsset / budget) * 100) : 0;
+  const otherMinor = (holdings || [])
+    .filter((h) => h.symbol !== symbol)
+    .reduce((sum, h) => sum + Math.max(0, toMinorUnits(h?.amount || 0)), 0);
+  const maxMinor = Math.max(0, budgetMinor - otherMinor);
+  const maxForAsset = fromMinorUnits(maxMinor);
+  const maxPctForAsset = budgetMinor > 0 ? round2((maxMinor / budgetMinor) * 100) : 0;
 
-  const requestedAmount = round2((budget * cleanPct) / 100);
-  const exceedsBudget = cleanPct > 100 + 0.01 || requestedAmount > maxForAsset + 0.01;
-  const excessAmount = exceedsBudget ? round2(requestedAmount - maxForAsset) : 0;
-  const appliedAmount = exceedsBudget ? maxForAsset : requestedAmount;
+  const requestedMinor = Math.round((budgetMinor * cleanPct) / 100);
+  const exceedsBudget = cleanPct > 100 + 0.001 || requestedMinor > maxMinor;
+  const excessAmount = exceedsBudget ? fromMinorUnits(requestedMinor - maxMinor) : 0;
+  const appliedAmount = fromMinorUnits(exceedsBudget ? maxMinor : requestedMinor);
 
   const nextHoldings = (holdings || []).map((h) =>
     h.symbol === symbol ? { ...h, amount: appliedAmount } : h

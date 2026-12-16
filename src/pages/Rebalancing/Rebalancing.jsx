@@ -21,6 +21,7 @@ import {
 import {
   computeRebalancingPlan,
   computeSimulatedHoldingValues,
+  normalizePercentagesLargestRemainder,
 } from '../../calculations/portfolio';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
@@ -77,9 +78,14 @@ export default function Rebalancing() {
 
   const handleNormalize = () => {
     if (targetSum <= 0) return;
+    const entries = Object.entries(targets);
+    const normalized = normalizePercentagesLargestRemainder(
+      entries.map(([, v]) => v),
+      1
+    );
     const next = {};
-    Object.entries(targets).forEach(([sym, val]) => {
-      next[sym] = Number(((val / targetSum) * 100).toFixed(1));
+    entries.forEach(([sym], idx) => {
+      next[sym] = normalized[idx];
     });
     setTargets(next);
     setAppliedMsg('');

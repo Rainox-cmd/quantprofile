@@ -22,7 +22,11 @@ import { computeHistoricalPortfolioAnalytics } from '../../calculations/portfoli
 import { computeAssetCumulativeReturn } from '../../calculations/returns';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import {
+  HistoricalCoverageNotice,
+  MarketDataErrorBanner,
+  MarketDataLoadingNotice,
+} from '../../components/Common/MarketDataStatus';
 import PerformanceLineChart from '../../components/Charts/PerformanceLineChart';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 import StatCard from '../../components/StatCard/StatCard';
@@ -53,11 +57,15 @@ export default function Analytics() {
   const assetPerf = useMemo(() => {
     return holdings.map((h) => {
       const records = marketData.recordsMap?.[h.symbol] || [];
+      const hasHistory = records.length >= 2;
       const res = computeAssetCumulativeReturn(records, selectedRange.months);
-      const contributionPct = Number(((h.weightPct / 100) * res.cumReturnPct).toFixed(2));
+      const contributionPct = hasHistory
+        ? Number(((h.weightPct / 100) * res.cumReturnPct).toFixed(2))
+        : 0;
       return {
         symbol: h.symbol,
         name: h.name,
+        hasHistory,
         weightPct: Number(h.weightPct.toFixed(1)),
         cumReturnPct: res.cumReturnPct,
         contributionPct,
@@ -115,6 +123,7 @@ export default function Analytics() {
 
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
+      <HistoricalCoverageNotice analytics={analytics} />
 
       {/* Summary KPIs */}
       <section className="grid-4-col" style={{ marginBottom: 16 }}>
@@ -272,17 +281,25 @@ export default function Analytics() {
                     <td className="text-right num">{item.weightPct.toFixed(1)}%</td>
                     <td
                       className={`text-right num ${
-                        item.cumReturnPct >= 0 ? 'text-positive' : 'text-negative'
+                        !item.hasHistory
+                          ? 'text-muted'
+                          : item.cumReturnPct >= 0
+                          ? 'text-positive'
+                          : 'text-negative'
                       }`}
                     >
-                      {formatSignedPct(item.cumReturnPct)}
+                      {item.hasHistory ? formatSignedPct(item.cumReturnPct) : 'N/A (No CSV)'}
                     </td>
                     <td
                       className={`text-right num ${
-                        item.contributionPct >= 0 ? 'text-positive' : 'text-negative'
+                        !item.hasHistory
+                          ? 'text-muted'
+                          : item.contributionPct >= 0
+                          ? 'text-positive'
+                          : 'text-negative'
                       }`}
                     >
-                      {formatSignedPct(item.contributionPct)}
+                      {item.hasHistory ? formatSignedPct(item.contributionPct) : '—'}
                     </td>
                   </tr>
                 ))}

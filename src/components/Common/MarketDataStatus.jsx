@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, Info, RefreshCw } from 'lucide-react';
 import { usePortfolios } from '../../context/PortfolioContext';
 
 export function MarketDataErrorBanner() {
@@ -51,7 +51,40 @@ export function MarketDataLoadingNotice() {
         color: 'var(--text-secondary)',
       }}
     >
-      Loading cleaned historical CSV series (2015–2017)...
+      Loading cleaned historical CSV series (2005–2017)...
+    </div>
+  );
+}
+
+export function HistoricalCoverageNotice({ analytics }) {
+  const { marketData } = usePortfolios();
+  if (marketData.loading || !analytics?.excludedSymbols?.length) return null;
+
+  return (
+    <div
+      className="glass-clear"
+      role="status"
+      style={{
+        padding: '10px 14px',
+        marginBottom: 16,
+        fontSize: 12.5,
+        color: 'var(--text-secondary)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+      }}
+    >
+      <Info size={15} color="var(--accent-primary)" style={{ flexShrink: 0 }} />
+      <span>
+        Historical CSV prices are unavailable for custom holding(s):{' '}
+        <strong style={{ color: 'var(--text-primary)' }}>
+          {analytics.excludedSymbols.join(', ')}
+        </strong>
+        . Portfolio allocations retain all holdings; historical return and risk figures cover{' '}
+        {analytics.hasHistoricalData
+          ? `${analytics.coveredWeightPct}% of portfolio capital.`
+          : '0% of portfolio capital (metrics unavailable).'}
+      </span>
     </div>
   );
 }
