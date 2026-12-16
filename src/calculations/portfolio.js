@@ -166,6 +166,78 @@ function round2(num) {
 }
 
 /**
+ * Distributes a monetary total across weights using the Largest-Remainder
+ * (Hamilton) method in integer minor units (cents/paise), guaranteeing that
+ * the returned amounts sum exactly to round2(totalAmount).
+ */
+export function distributeAmountLargestRemainder(totalAmount, weights) {
+  const list = Array.isArray(weights) ? weights : [];
+  if (list.length === 0) return [];
+  const totalMinor = Math.max(0, Math.round((Number(totalAmount || 0) + Number.EPSILON) * 100));
+  const cleanWeights = list.map((w) => Math.max(0, Number(w || 0)));
+  const weightSum = cleanWeights.reduce((s, w) => s + w, 0);
+  if (totalMinor === 0 || weightSum <= 0) {
+    return cleanWeights.map(() => 0);
+  }
+
+  const exact = cleanWeights.map((w) => (totalMinor * w) / weightSum);
+  const floors = exact.map((val) => Math.floor(val));
+  let remainder = totalMinor - floors.reduce((s, v) => s + v, 0);
+
+  const order = exact
+    .map((val, idx) => ({ idx, frac: val - floors[idx] }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+
+  for (let i = 0; i < remainder; i++) {
+    floors[order[i % order.length].idx] += 1;
+  }
+
+  return floors.map((m) => m / 100);
+}
+
+/**
+ * Normalizes positive values into percentages rounded to `decimals` places
+ * using the Largest-Remainder method so the sum equals exactly 100.0%.
+ */
+export function normalizePercentagesLargestRemainder(values, decimals = 1) {
+  const list = Array.isArray(values) ? values : [];
+  if (list.length === 0) return [];
+  const factor = Math.pow(10, decimals);
+  const totalUnits = 100 * factor;
+  const clean = list.map((v) => Math.max(0, Number(v || 0)));
+  const sum = clean.reduce((s, v) => s + v, 0);
+  if (sum <= 0) return clean.map(() => 0);
+
+  const exact = clean.map((v) => (totalUnits * v) / sum);
+  const floors = exact.map((val) => Math.floor(val));
+  let remainder = totalUnits - floors.reduce((s, v) => s + v, 0);
+
+  const order = exact
+    .map((val, idx) => ({ idx, frac: val - floors[idx] }))
+    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+
+  for (let i = 0; i < remainder; i++) {
+    floors[order[i % order.length].idx] += 1;
+  }
+
+  return floors.map((u) => u / factor);
+}
+
+/**
+ * Equalizes all holdings across totalBudget using exact minor-unit
+ * largest-remainder distribution so sum(amounts) === round2(totalBudget).
+ */
+export function equalizeHoldingsToBudget(holdings, totalBudget) {
+  const list = Array.isArray(holdings) ? holdings : [];
+  if (list.length === 0) return [];
+  const amounts = distributeAmountLargestRemainder(
+    totalBudget,
+    list.map(() => 1)
+  );
+  return list.map((h, idx) => ({ ...h, amount: amounts[idx] }));
+}
+
+/**
  * Computes portfolio budget summary & per-asset budget capacity.
  * Formula: allocationPct = assetInvestment / totalBudget * 100
  */
@@ -175,15 +247,30 @@ export function computePortfolioBudgetSummary(holdings, totalBudget = 0) {
   const allocatedAmount = round2(
     list.reduce((sum, h) => sum + Math.max(0, Number(h.amount || 0)), 0)
   );
-  const remainingBudget = round2(budget - allocatedAmount);
-  const allocatedPct = budget > 0 ? round2((allocatedAmount / budget) * 100) : 0;
-  const availablePct = round2(Math.max(0, 100 - allocatedPct));
+  const rawRemaining = round2(budget - allocatedAmount);
+  const remainingBudget = Math.abs(rawRemaining) < 0.005 ? 0 : rawRemaining;
   const isOverBudget = allocatedAmount > budget + 0.01;
   const isComplete = budget > 0 && Math.abs(remainingBudget) <= 0.01;
 
-  const items = list.map((h) => {
-    const amount = Math.max(0, round2(h.amount));
-    const allocationPct = budget > 0 ? round2((amount / budget) * 100) : 0;
+  const allocatedPct = isComplete
+    ? 100
+    : budget > 0
+    ? round2((allocatedAmount / budget) * 100)
+    : 0;
+  const availablePct = isComplete ? 0 : round2(Math.max(0, 100 - allocatedPct));
+
+  const rawAmounts = list.map((h) => Math.max(0, round2(h.amount)));
+  const normalizedPcts = isComplete
+    ? normalizePercentagesLargestRemainder(rawAmounts, 2)
+    : null;
+
+  const items = list.map((h, idx) => {
+    const amount = rawAmounts[idx];
+    const allocationPct = normalizedPcts
+      ? normalizedPcts[idx]
+      : budget > 0
+      ? round2((amount / budget) * 100)
+      : 0;
     const maxAdditional = round2(Math.max(0, remainingBudget));
     const maxAllowedAmount = round2(amount + maxAdditional);
     return {

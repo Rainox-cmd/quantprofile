@@ -75,7 +75,7 @@ function sanitizePortfolioPayload(portfolioData) {
     }
     seenSymbols.add(symbol);
 
-    const amount = Math.round(Number(h.amount));
+    const amount = Math.round((Number(h.amount) + Number.EPSILON) * 100) / 100;
     if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
       throw new Error(`Invalid holding amount for ${symbol}.`);
     }

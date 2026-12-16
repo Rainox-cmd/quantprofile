@@ -10,6 +10,8 @@ import {
 } from '../../data/mockData';
 import {
   computePortfolioBudgetSummary,
+  equalizeHoldingsToBudget,
+  normalizePercentagesLargestRemainder,
   updateHoldingByAmount,
   updateHoldingByTargetPct,
 } from '../../calculations/portfolio';
@@ -230,8 +232,7 @@ export default function PortfolioBuilder() {
 
   const handleEqualWeight = () => {
     if (!rows.length || totalBudget <= 0) return;
-    const each = Math.floor((totalBudget / rows.length) * 100) / 100;
-    setRows((prev) => prev.map((r) => ({ ...r, amount: each })));
+    setRows((prev) => equalizeHoldingsToBudget(prev, totalBudget));
     setBudgetWarning('');
     setValidationError('');
     setSaveSuccess('');
@@ -266,7 +267,10 @@ export default function PortfolioBuilder() {
       return;
     }
 
-    const totalAllocated = fundedRows.reduce((s, r) => s + r.amount, 0);
+    const targetPcts = normalizePercentagesLargestRemainder(
+      fundedRows.map((r) => r.amount),
+      1
+    );
 
     setSaving(true);
     try {
@@ -275,14 +279,20 @@ export default function PortfolioBuilder() {
         name: name.trim(),
         description: description.trim(),
         isSample: false,
-        holdings: fundedRows.map((r) => ({
+        holdings: fundedRows.map((r, idx) => ({
           symbol: r.symbol,
-          amount: Math.round(r.amount),
-          targetPct: Number(((r.amount / totalAllocated) * 100).toFixed(1)),
+          amount: Number(r.amount.toFixed(2)),
+          targetPct: targetPcts[idx],
         })),
       });
 
+      const savedTotal = Number(
+        saved.holdings.reduce((s, h) => s + Number(h.amount || 0), 0).toFixed(2)
+      );
       setEditingId(saved.id);
+      setRows(saved.holdings.map((h) => ({ symbol: h.symbol, amount: Number(h.amount) })));
+      if (savedTotal > 0) setTotalBudget(savedTotal);
+      setBudgetWarning('');
       setSaveSuccess(`Saved "${saved.name}" to Cloud Firestore.`);
     } catch (err) {
       setValidationError(err?.message || 'Unable to save portfolio to Cloud Firestore.');

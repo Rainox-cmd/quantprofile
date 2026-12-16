@@ -137,7 +137,7 @@ export function formatCurrency(value, compact = false) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: num >= 1000 ? 0 : 2,
+    maximumFractionDigits: Math.abs(num % 1) > 0.001 || Math.abs(num) < 1000 ? 2 : 0,
   }).format(num);
 }
 
