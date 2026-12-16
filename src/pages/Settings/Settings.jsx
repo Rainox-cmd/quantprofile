@@ -1,19 +1,46 @@
 import { useState } from 'react';
-import { Sun, Moon, Plus, Shield, Info, Check, LogOut } from 'lucide-react';
+import { Sun, Moon, Plus, Shield, Info, Check, LogOut, Trash2, AlertTriangle } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { usePortfolios } from '../../context/PortfolioContext';
 
 export default function Settings() {
   const { theme, setTheme, prefs, updatePref } = useTheme();
-  const { user, logout } = useAuth();
-  const { loadStarterPortfolios } = usePortfolios();
+  const { user, logout, deleteAccount } = useAuth();
+  const { loadStarterPortfolios, deleteAllUserData } = usePortfolios();
   const [starterDone, setStarterDone] = useState(false);
+  const [showDeleteBox, setShowDeleteBox] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const handleLoadStarter = async () => {
     await loadStarterPortfolios();
     setStarterDone(true);
     setTimeout(() => setStarterDone(false), 3000);
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    setDeleteError('');
+    if (deleteConfirmText.trim() !== 'DELETE') {
+      setDeleteError('Please type DELETE in all caps to confirm permanent deletion.');
+      return;
+    }
+    if (!deletePassword) {
+      setDeleteError('Please enter your current password to reauthenticate.');
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      await deleteAccount(deletePassword, deleteAllUserData);
+    } catch (err) {
+      setDeleteError(err?.message || 'Unable to complete account deletion.');
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -189,6 +216,17 @@ export default function Settings() {
               <LogOut size={14} />
               Sign Out
             </button>
+            <button
+              type="button"
+              className="btn btn-danger-ghost"
+              onClick={() => {
+                setShowDeleteBox((prev) => !prev);
+                setDeleteError('');
+              }}
+            >
+              <Trash2 size={14} />
+              Delete Account
+            </button>
             {starterDone && (
               <span
                 className="text-positive"
@@ -199,6 +237,90 @@ export default function Settings() {
               </span>
             )}
           </div>
+
+          {showDeleteBox && (
+            <form
+              onSubmit={handleDeleteAccount}
+              className="surface-card-secondary"
+              style={{
+                marginTop: 14,
+                padding: 14,
+                borderColor: 'rgba(228, 119, 125, 0.35)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--color-negative)', fontSize: 13, fontWeight: 600 }}>
+                <AlertTriangle size={15} />
+                Permanent Account Deletion
+              </div>
+              <p className="text-secondary" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
+                This permanently deletes all portfolios saved under your account in Cloud Firestore and
+                removes your Firebase Authentication account. This action cannot be undone.
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div>
+                  <label htmlFor="delete-confirm-text" className="text-secondary" style={{ fontSize: 11.5, display: 'block', marginBottom: 4 }}>
+                    Type DELETE to confirm
+                  </label>
+                  <input
+                    id="delete-confirm-text"
+                    type="text"
+                    className="input"
+                    style={{ width: '100%' }}
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="DELETE"
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="delete-password" className="text-secondary" style={{ fontSize: 11.5, display: 'block', marginBottom: 4 }}>
+                    Current Password (reauthentication)
+                  </label>
+                  <input
+                    id="delete-password"
+                    type="password"
+                    className="input"
+                    style={{ width: '100%' }}
+                    value={deletePassword}
+                    onChange={(e) => setDeletePassword(e.target.value)}
+                    placeholder="Enter current password"
+                    autoComplete="current-password"
+                  />
+                </div>
+              </div>
+              {deleteError && (
+                <div role="alert" style={{ color: 'var(--color-negative)', fontSize: 12.5 }}>
+                  {deleteError}
+                </div>
+              )}
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setShowDeleteBox(false);
+                    setDeleteConfirmText('');
+                    setDeletePassword('');
+                    setDeleteError('');
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-danger-ghost btn-sm"
+                  disabled={deletingAccount}
+                  style={{ borderColor: 'var(--color-negative)' }}
+                >
+                  <Trash2 size={13} />
+                  {deletingAccount ? 'Deleting Account...' : 'Permanently Delete Account'}
+                </button>
+              </div>
+            </form>
+          )}
         </section>
 
         {/* Application Information */}
@@ -218,7 +340,7 @@ export default function Settings() {
           </p>
           <p className="text-muted" style={{ fontSize: 12 }}>
             All prices, historical series, correlations, and rebalancing calculations shown in this
-            frontend build use a cleaned 2-year historical market dataset (2015-11-10 to
+            frontend build use a cleaned historical market dataset (2005-02-25 to
             2017-11-10) for educational purposes only. It does not provide live prices or predict
             future performance.
           </p>

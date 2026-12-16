@@ -4,6 +4,9 @@ import {
   logoutUser,
   registerWithEmail,
   subscribeToAuthChanges,
+  requestPasswordReset,
+  reauthenticateCurrentUser,
+  deleteCurrentAuthUser,
 } from '../services/authService';
 import { firebaseConfigError, isFirebaseConfigured } from '../services/firebase';
 
@@ -56,6 +59,33 @@ export function AuthProvider({ children }) {
 
   const clearAuthError = () => setAuthError(null);
 
+  const sendPasswordReset = async (email) => {
+    setAuthError(null);
+    await requestPasswordReset(email);
+  };
+
+  /**
+   * Multi-step account deletion (not atomic on Spark without a backend):
+   * 1) Reauthenticate first so wrong password or stale session aborts before any data loss.
+   * 2) Delete all user-owned Firestore portfolio documents (aborts if any fails).
+   * 3) Delete Firebase Auth account and clear local session state.
+   */
+  const deleteAccount = async (password, deleteUserDataFn) => {
+    setAuthError(null);
+    await reauthenticateCurrentUser(password);
+    if (typeof deleteUserDataFn === 'function') {
+      await deleteUserDataFn();
+    }
+    try {
+      await deleteCurrentAuthUser();
+    } catch (err) {
+      throw new Error(
+        `Your portfolio data was removed, but Firebase Auth account deletion failed: ${err?.message || 'Please sign in again and retry.'}`
+      );
+    }
+    setUser(null);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -66,6 +96,8 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        sendPasswordReset,
+        deleteAccount,
         clearAuthError,
       }}
     >

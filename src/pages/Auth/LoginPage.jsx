@@ -5,8 +5,16 @@ import { useAuth } from '../../context/AuthContext';
 import ThemeToggle from '../../components/ThemeToggle/ThemeToggle';
 
 export default function LoginPage() {
-  const { user, authLoading, authError, isFirebaseConfigured, login, register, clearAuthError } =
-    useAuth();
+  const {
+    user,
+    authLoading,
+    authError,
+    isFirebaseConfigured,
+    login,
+    register,
+    sendPasswordReset,
+    clearAuthError,
+  } = useAuth();
   const location = useLocation();
   const redirectTo = location.state?.from?.pathname || '/';
 
@@ -15,6 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [localError, setLocalError] = useState('');
+  const [resetNotice, setResetNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (!authLoading && user) {
@@ -24,7 +33,28 @@ export default function LoginPage() {
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setLocalError('');
+    setResetNotice('');
     clearAuthError();
+  };
+
+  const handlePasswordReset = async () => {
+    setLocalError('');
+    setResetNotice('');
+    clearAuthError();
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setLocalError('Enter your email address above first to receive a password reset link.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await sendPasswordReset(trimmedEmail);
+      setResetNotice('If an account exists for this email, a password reset link has been sent.');
+    } catch (err) {
+      setLocalError(err?.message || 'Unable to send password reset email.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -124,7 +154,7 @@ export default function LoginPage() {
               <h1 style={{ fontSize: 19, fontWeight: 600 }}>
                 {mode === 'login' ? 'Sign in to Workspace' : 'Create Research Account'}
               </h1>
-              <span className="badge badge-sample">2015–2017 Dataset</span>
+              <span className="badge badge-sample">2005–2017 Dataset</span>
             </div>
             <p className="text-secondary" style={{ fontSize: 12.5 }}>
               {mode === 'login'
@@ -273,6 +303,22 @@ export default function LoginPage() {
               </div>
             )}
 
+            {resetNotice && (
+              <div
+                role="status"
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--color-positive)',
+                  backgroundColor: 'var(--color-positive-muted)',
+                  color: 'var(--color-positive)',
+                  fontSize: 12.5,
+                }}
+              >
+                {resetNotice}
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn btn-primary"
@@ -288,12 +334,24 @@ export default function LoginPage() {
                 : 'Create Account'}
               {!submitting && <ArrowRight size={15} />}
             </button>
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={submitting || !isFirebaseConfigured}
+                onClick={handlePasswordReset}
+                style={{ alignSelf: 'center', fontSize: 12 }}
+              >
+                Forgot password?
+              </button>
+            )}
           </form>
         </div>
       </div>
 
       <div className="text-muted" style={{ textAlign: 'center', fontSize: 11.5 }}>
-        Educational historical portfolio simulator (2015–2017 CSV data). Not live market prices or investment advice.
+        Educational historical portfolio simulator (2005–2017 CSV data). Not live market prices or investment advice.
       </div>
     </div>
   );

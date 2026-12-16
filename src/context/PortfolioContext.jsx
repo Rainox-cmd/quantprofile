@@ -5,6 +5,7 @@ import {
   createPortfolio as fsCreatePortfolio,
   updatePortfolio as fsUpdatePortfolio,
   deletePortfolio as fsDeletePortfolio,
+  deleteAllUserPortfolios as fsDeleteAllUserPortfolios,
   getUserPortfolios,
 } from '../services/portfolioService';
 import { useAuth } from './AuthContext';
@@ -60,6 +61,7 @@ export function PortfolioProvider({ children }) {
       setPortfolios([]);
       setActivePortfolioId('');
       setPortfoliosError(null);
+      setActivity(RECENT_ACTIVITY);
       return;
     }
 
@@ -193,6 +195,18 @@ export function PortfolioProvider({ children }) {
     }
   };
 
+  const deleteAllUserData = async () => {
+    if (!user?.uid) {
+      throw new Error('Authenticated user ID is required.');
+    }
+    const result = await fsDeleteAllUserPortfolios(user.uid);
+    setPortfolios([]);
+    setActivePortfolioId('');
+    setPortfoliosError(null);
+    setActivity(RECENT_ACTIVITY);
+    return result;
+  };
+
   return (
     <PortfolioContext.Provider
       value={{
@@ -205,6 +219,7 @@ export function PortfolioProvider({ children }) {
         setActivePortfolioId,
         savePortfolio,
         deletePortfolio,
+        deleteAllUserData,
         duplicatePortfolio,
         loadStarterPortfolios,
         activity,

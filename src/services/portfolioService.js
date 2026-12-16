@@ -174,3 +174,31 @@ export async function deletePortfolio(userId, portfolioId) {
   const ref = doc(firestore, 'users', userId, 'portfolios', portfolioId);
   await deleteDoc(ref);
 }
+
+/**
+ * Deletes every portfolio document under users/{userId}/portfolios.
+ * Reports exact partial failures instead of silently leaving orphaned data.
+ */
+export async function deleteAllUserPortfolios(userId) {
+  const firestore = ensureDbAndUid(userId);
+  const snapshot = await getDocs(portfoliosCollectionRef(firestore, userId));
+  let deletedCount = 0;
+  const failedIds = [];
+
+  for (const docSnap of snapshot.docs) {
+    try {
+      await deleteDoc(doc(firestore, 'users', userId, 'portfolios', docSnap.id));
+      deletedCount++;
+    } catch {
+      failedIds.push(docSnap.id);
+    }
+  }
+
+  if (failedIds.length > 0) {
+    throw new Error(
+      `Deleted ${deletedCount} portfolio(s), but ${failedIds.length} failed to delete. Account deletion was aborted to avoid orphaned data.`
+    );
+  }
+
+  return { deletedCount, totalCount: snapshot.docs.length };
+}
