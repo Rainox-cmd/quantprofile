@@ -298,7 +298,7 @@ export default function Rebalancing() {
             </button>
           </div>
 
-          <div className="table-scroll">
+          <div className="desktop-table-wrap table-scroll">
             <table className="qf-table">
               <thead>
                 <tr>
@@ -332,7 +332,7 @@ export default function Rebalancing() {
                         type="number"
                         min="0"
                         max="100"
-                        step="0.5"
+                        step="any"
                         className="input num"
                         style={{ width: 78, height: 28, textAlign: 'right' }}
                         value={targets[r.symbol] ?? r.currentPct}
@@ -383,6 +383,70 @@ export default function Rebalancing() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="mobile-cards-list">
+            {rows.map((r) => (
+              <div
+                key={r.symbol}
+                className="surface-card-secondary"
+                style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div>
+                    <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-primary)', marginRight: 8 }}>
+                      {r.symbol}
+                    </span>
+                    <span className="text-secondary" style={{ fontSize: 12 }}>{r.name}</span>
+                  </div>
+                  <span
+                    className={`badge ${
+                      r.action.startsWith('Add')
+                        ? 'badge-positive'
+                        : r.action.startsWith('Reduce')
+                        ? 'badge-negative'
+                        : 'badge-neutral'
+                    }`}
+                  >
+                    {r.action}
+                  </span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'end' }}>
+                  <div>
+                    <div className="text-muted" style={{ fontSize: 11 }}>Actual ({formatCurrency(r.currentValue)})</div>
+                    <div className="num" style={{ fontWeight: 600, fontSize: 14, padding: '6px 0' }}>
+                      {r.currentPct.toFixed(1)}%
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-muted" style={{ fontSize: 11, display: 'block', marginBottom: 4 }}>
+                      Target (%)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="any"
+                      className="input num"
+                      style={{ width: '100%', textAlign: 'right' }}
+                      value={targets[r.symbol] ?? r.currentPct}
+                      onChange={(e) => handleTargetChange(r.symbol, e.target.value)}
+                      aria-label={`${r.symbol} mobile target weight`}
+                    />
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }} className="num">
+                  <span className="text-secondary">
+                    Drift: {r.diffPct > 0 ? '+' : ''}{r.diffPct.toFixed(1)}%
+                  </span>
+                  <span className={r.adjustmentAmount > 25 ? 'text-positive' : r.adjustmentAmount < -25 ? 'text-negative' : 'text-muted'}>
+                    {r.adjustmentAmount > 0 ? '+' : ''}{formatCurrency(r.adjustmentAmount)}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 

@@ -240,6 +240,20 @@
 }
 
 @media (max-width: 640px) {
+  .qf-topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-menu-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
   .topbar-search {
     display: none;
   }
@@ -250,5 +264,22 @@
 
   .topbar-profile {
     padding: 3px;
+    min-height: 36px;
+    min-width: 36px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 479px) {
+  .breadcrumb-root,
+  .breadcrumb-sep {
+    display: none;
+  }
+
+  .breadcrumb-current {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 130px;
   }
 }

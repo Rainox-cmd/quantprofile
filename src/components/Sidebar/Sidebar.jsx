@@ -36,14 +36,21 @@ export default function Sidebar({
 }) {
   useEffect(() => {
     if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         onCloseMobile();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [mobileOpen, onCloseMobile]);
+
+  const isRail = collapsed && !mobileOpen;
 
   const renderNavGroup = (items) => (
     <ul className="nav-list">
@@ -57,10 +64,10 @@ export default function Sidebar({
               onClick={onCloseMobile}
               className={({ isActive }) => `nav-item ${isActive ? 'is-active' : ''}`}
               aria-label={item.label}
-              data-tooltip={collapsed ? item.label : undefined}
+              data-tooltip={isRail ? item.label : undefined}
             >
               <Icon size={17} strokeWidth={1.9} className="nav-icon" />
-              {!collapsed && <span className="nav-label">{item.label}</span>}
+              {!isRail && <span className="nav-label">{item.label}</span>}
             </NavLink>
           </li>
         );
@@ -79,7 +86,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`qf-sidebar ${collapsed ? 'is-collapsed' : ''} ${
+        className={`qf-sidebar ${isRail ? 'is-collapsed' : ''} ${
           mobileOpen ? 'is-mobile-open' : ''
         }`}
         aria-label="Primary navigation"
@@ -103,7 +110,7 @@ export default function Sidebar({
                 <circle cx="20" cy="6.5" r="2.2" fill="var(--color-positive)" />
               </svg>
             </div>
-            {!collapsed && (
+            {!isRail && (
               <div className="brand-text">
                 <span className="brand-name">Quantfolio</span>
                 <span className="brand-tag">Crystal Analytics</span>
@@ -122,23 +129,23 @@ export default function Sidebar({
         </div>
 
         <nav className="sidebar-nav">
-          {!collapsed && <div className="nav-section-label">Workspace</div>}
+          {!isRail && <div className="nav-section-label">Workspace</div>}
           {renderNavGroup(NAV_ITEMS.slice(0, 3))}
 
-          {!collapsed && <div className="nav-section-label">Research & Risk</div>}
-          {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
+          {!isRail && <div className="nav-section-label">Research & Risk</div>}
+          {isRail && <div className="nav-rail-divider" aria-hidden="true" />}
           {renderNavGroup(NAV_ITEMS.slice(3, 8))}
 
-          {!collapsed && <div className="nav-section-label">System</div>}
-          {collapsed && <div className="nav-rail-divider" aria-hidden="true" />}
+          {!isRail && <div className="nav-section-label">System</div>}
+          {isRail && <div className="nav-rail-divider" aria-hidden="true" />}
           {renderNavGroup(NAV_ITEMS.slice(8))}
         </nav>
 
         <div className="sidebar-footer">
-          {!collapsed && (
+          {!isRail && (
             <div className="sidebar-edu-note">
               <span className="edu-dot" />
-              <span>Historical Data · 2015–2017</span>
+              <span>Historical Data · 2005–2017</span>
             </div>
           )}
           <button

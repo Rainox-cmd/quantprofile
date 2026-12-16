@@ -299,7 +299,7 @@ export default function Comparison() {
             <h2 className="card-title">Allocation Snapshot</h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div className="grid-2-col" style={{ gap: 16 }}>
             <div>
               <div
                 style={{

@@ -783,7 +783,7 @@ export default function Intelligence() {
             <div className="card-header">
               <h2 className="card-title">Adjust Hypothetical Holdings & Compare Risk Share</h2>
             </div>
-            <div className="table-scroll">
+            <div className="desktop-table-wrap table-scroll">
               <table className="qf-table">
                 <thead>
                   <tr>
@@ -811,7 +811,7 @@ export default function Intelligence() {
                           <input
                             type="number"
                             min="0"
-                            step="1000"
+                            step="any"
                             className="input num"
                             style={{ width: 112, height: 28, textAlign: 'right' }}
                             value={scenAmt}
@@ -829,7 +829,7 @@ export default function Intelligence() {
                             type="number"
                             min="0"
                             max="100"
-                            step="1"
+                            step="any"
                             className="input num"
                             style={{ width: 78, height: 28, textAlign: 'right' }}
                             value={Number(scenWeight.toFixed(1))}
@@ -844,6 +844,73 @@ export default function Intelligence() {
                   })}
                 </tbody>
               </table>
+            </div>
+
+            <div className="mobile-cards-list">
+              {(activePortfolio.holdings || []).map((h) => {
+                const scenAmt = Number(whatIfAmounts[h.symbol] ?? h.amount);
+                const scenWeight = whatIfTotal > 0 ? (scenAmt / whatIfTotal) * 100 : 0;
+                const savedRc = riskContribs.items.find((i) => i.symbol === h.symbol)?.riskSharePct ?? 0;
+                const scenRc = whatIfRiskContribs.items.find((i) => i.symbol === h.symbol)?.riskSharePct ?? 0;
+                return (
+                  <div
+                    key={h.symbol}
+                    className="surface-card-secondary"
+                    style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span className="mono" style={{ fontWeight: 700, color: 'var(--accent-primary)' }}>
+                        {h.symbol}
+                      </span>
+                      <span className="text-secondary num" style={{ fontSize: 12 }}>
+                        Saved: {formatCurrency(h.amount)}
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                      <div>
+                        <label className="text-muted" style={{ fontSize: 11, display: 'block', marginBottom: 4 }}>
+                          Scenario ($)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="any"
+                          className="input num"
+                          style={{ width: '100%', textAlign: 'right' }}
+                          value={scenAmt}
+                          onChange={(e) =>
+                            setWhatIfAmounts((prev) => ({
+                              ...prev,
+                              [h.symbol]: Math.max(0, Number(e.target.value) || 0),
+                            }))
+                          }
+                          aria-label={`${h.symbol} mobile hypothetical amount`}
+                        />
+                      </div>
+                      <div>
+                        <label className="text-muted" style={{ fontSize: 11, display: 'block', marginBottom: 4 }}>
+                          Weight (%)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="any"
+                          className="input num"
+                          style={{ width: '100%', textAlign: 'right' }}
+                          value={Number(scenWeight.toFixed(1))}
+                          onChange={(e) => handleWhatIfWeightChange(h.symbol, e.target.value)}
+                          aria-label={`${h.symbol} mobile hypothetical weight`}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }} className="num">
+                      <span className="text-secondary">Saved Risk: {savedRc.toFixed(1)}%</span>
+                      <span style={{ fontWeight: 600 }}>Scenario Risk: {scenRc.toFixed(1)}%</span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

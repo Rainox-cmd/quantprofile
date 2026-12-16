@@ -265,4 +265,23 @@
   .calc-header {
     cursor: default;
   }
+
+  .calc-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .calc-body {
+    padding: 10px;
+    max-height: 76vh;
+  }
+
+  .calc-key {
+    min-height: 42px;
+    font-size: 13px;
+  }
+
+  .calc-key.is-sm {
+    min-height: 36px;
+  }
 }

@@ -302,6 +302,15 @@
 
   .sidebar-close-mobile {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .nav-item {
+    min-height: 44px;
+    font-size: 14px;
   }
 
   .collapse-btn {

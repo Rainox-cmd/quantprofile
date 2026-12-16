@@ -64,7 +64,7 @@ export default function Settings() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid-2-col" style={{ gap: 12 }}>
             <button
               type="button"
               onClick={() => setTheme('dark')}
@@ -259,7 +259,7 @@ export default function Settings() {
                 This permanently deletes all portfolios saved under your account in Cloud Firestore and
                 removes your Firebase Authentication account. This action cannot be undone.
               </p>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+              <div className="grid-2-col" style={{ gap: 10 }}>
                 <div>
                   <label htmlFor="delete-confirm-text" className="text-secondary" style={{ fontSize: 11.5, display: 'block', marginBottom: 4 }}>
                     Type DELETE to confirm

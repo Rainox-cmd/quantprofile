@@ -294,7 +294,7 @@ export default function PortfolioBuilder() {
             <SampleDataBadge />
           </div>
           <p className="page-subtitle">
-            Set your portfolio budget and allocate by dollar amount or target percentage (2015–2017 dataset)
+            Set your portfolio budget and allocate by dollar amount or target percentage (2005–2017 dataset)
           </p>
         </div>
 
@@ -610,41 +610,138 @@ export default function PortfolioBuilder() {
                 No assets in this portfolio yet. Add instruments from the panel on the right.
               </div>
             ) : (
-              <div className="table-scroll">
-                <table className="qf-table">
-                  <thead>
-                    <tr>
-                      <th>Asset</th>
-                      <th className="text-right">Hist. Close (2017-11-10)</th>
-                      <th className="text-right">Investment ($)</th>
-                      <th className="text-right">Allocation (%)</th>
-                      <th className="text-right">Max Available</th>
-                      <th className="text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {enrichedRows.map((row) => (
-                      <tr key={row.symbol}>
-                        <td>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                            <span
-                              className="mono"
-                              style={{ fontWeight: 600, color: 'var(--accent-primary)' }}
-                            >
-                              {row.symbol}
-                            </span>
-                            <div>
-                              <div style={{ fontSize: 12.5 }}>{row.name}</div>
-                              <div className="text-muted" style={{ fontSize: 11 }}>
-                                {row.assetClass}
+              <>
+                <div className="desktop-table-wrap table-scroll">
+                  <table className="qf-table">
+                    <thead>
+                      <tr>
+                        <th>Asset</th>
+                        <th className="text-right">Hist. Close (2017-11-10)</th>
+                        <th className="text-right">Investment ($)</th>
+                        <th className="text-right">Allocation (%)</th>
+                        <th className="text-right">Max Available</th>
+                        <th className="text-right">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {enrichedRows.map((row) => (
+                        <tr key={row.symbol}>
+                          <td>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                              <span
+                                className="mono"
+                                style={{ fontWeight: 600, color: 'var(--accent-primary)' }}
+                              >
+                                {row.symbol}
+                              </span>
+                              <div>
+                                <div style={{ fontSize: 12.5 }}>{row.name}</div>
+                                <div className="text-muted" style={{ fontSize: 11 }}>
+                                  {row.assetClass}
+                                </div>
                               </div>
                             </div>
+                          </td>
+                          <td className="text-right num">
+                            {row.historicalClose > 0 ? formatCurrency(row.historicalClose) : '—'}
+                          </td>
+                          <td className="text-right">
+                            {editMode === 'amount' ? (
+                              <input
+                                type="number"
+                                min="0"
+                                max={row.maxAllowedAmount}
+                                step="any"
+                                className="input num"
+                                style={{ width: 122, textAlign: 'right', height: 30 }}
+                                value={row.amount}
+                                onChange={(e) => handleAmountChange(row.symbol, e.target.value)}
+                                aria-label={`${row.symbol} investment amount`}
+                              />
+                            ) : (
+                              <span className="num" style={{ fontWeight: 500 }}>
+                                {formatCurrency(row.amount)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-right">
+                            {editMode === 'percent' ? (
+                              <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="any"
+                                className="input num"
+                                style={{ width: 84, textAlign: 'right', height: 30 }}
+                                value={row.allocationPct}
+                                onChange={(e) => handleWeightChange(row.symbol, e.target.value)}
+                                aria-label={`${row.symbol} target allocation percentage`}
+                              />
+                            ) : (
+                              <span className="num" style={{ fontWeight: 600 }}>
+                                {row.allocationPct.toFixed(2)}%
+                              </span>
+                            )}
+                          </td>
+                          <td className="text-right num text-muted" style={{ fontSize: 11.5 }}>
+                            {row.maxAdditional > 0
+                              ? `+${formatCurrency(row.maxAdditional)}`
+                              : 'Budget full'}
+                          </td>
+                          <td className="text-right">
+                            <button
+                              type="button"
+                              className="btn btn-danger-ghost btn-sm"
+                              onClick={() => handleRemoveAsset(row.symbol)}
+                              aria-label={`Remove ${row.symbol}`}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Touch-friendly mobile holding cards */}
+                <div className="mobile-cards-list">
+                  {enrichedRows.map((row) => (
+                    <div
+                      key={row.symbol}
+                      className="surface-card-secondary"
+                      style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                            <span className="mono" style={{ fontWeight: 700, fontSize: 14, color: 'var(--accent-primary)' }}>
+                              {row.symbol}
+                            </span>
+                            <span className="text-muted" style={{ fontSize: 11 }}>
+                              {row.historicalClose > 0 ? formatCurrency(row.historicalClose) : 'Custom'}
+                            </span>
                           </div>
-                        </td>
-                        <td className="text-right num">
-                          {row.historicalClose > 0 ? formatCurrency(row.historicalClose) : '—'}
-                        </td>
-                        <td className="text-right">
+                          <div className="text-secondary" style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {row.name}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-danger-ghost btn-sm"
+                          onClick={() => handleRemoveAsset(row.symbol)}
+                          aria-label={`Remove ${row.symbol}`}
+                          style={{ minWidth: 40, minHeight: 40 }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'end' }}>
+                        <div>
+                          <div className="text-muted" style={{ fontSize: 11, marginBottom: 4 }}>
+                            Investment ($)
+                          </div>
                           {editMode === 'amount' ? (
                             <input
                               type="number"
@@ -652,18 +749,22 @@ export default function PortfolioBuilder() {
                               max={row.maxAllowedAmount}
                               step="any"
                               className="input num"
-                              style={{ width: 122, textAlign: 'right', height: 30 }}
+                              style={{ width: '100%', textAlign: 'right' }}
                               value={row.amount}
                               onChange={(e) => handleAmountChange(row.symbol, e.target.value)}
-                              aria-label={`${row.symbol} investment amount`}
+                              aria-label={`${row.symbol} mobile investment amount`}
                             />
                           ) : (
-                            <span className="num" style={{ fontWeight: 500 }}>
+                            <div className="num" style={{ fontWeight: 600, fontSize: 14, padding: '8px 0' }}>
                               {formatCurrency(row.amount)}
-                            </span>
+                            </div>
                           )}
-                        </td>
-                        <td className="text-right">
+                        </div>
+
+                        <div>
+                          <div className="text-muted" style={{ fontSize: 11, marginBottom: 4 }}>
+                            Allocation (%)
+                          </div>
                           {editMode === 'percent' ? (
                             <input
                               type="number"
@@ -671,37 +772,26 @@ export default function PortfolioBuilder() {
                               max="100"
                               step="any"
                               className="input num"
-                              style={{ width: 84, textAlign: 'right', height: 30 }}
+                              style={{ width: '100%', textAlign: 'right' }}
                               value={row.allocationPct}
                               onChange={(e) => handleWeightChange(row.symbol, e.target.value)}
-                              aria-label={`${row.symbol} target allocation percentage`}
+                              aria-label={`${row.symbol} mobile allocation percentage`}
                             />
                           ) : (
-                            <span className="num" style={{ fontWeight: 600 }}>
+                            <div className="num" style={{ fontWeight: 600, fontSize: 14, padding: '8px 0' }}>
                               {row.allocationPct.toFixed(2)}%
-                            </span>
+                            </div>
                           )}
-                        </td>
-                        <td className="text-right num text-muted" style={{ fontSize: 11.5 }}>
-                          {row.maxAdditional > 0
-                            ? `+${formatCurrency(row.maxAdditional)}`
-                            : 'Budget full'}
-                        </td>
-                        <td className="text-right">
-                          <button
-                            type="button"
-                            className="btn btn-danger-ghost btn-sm"
-                            onClick={() => handleRemoveAsset(row.symbol)}
-                            aria-label={`Remove ${row.symbol}`}
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                        </div>
+                      </div>
+
+                      <div className="text-muted num" style={{ fontSize: 11 }}>
+                        {row.maxAdditional > 0 ? `Available headroom: +${formatCurrency(row.maxAdditional)}` : 'Budget full'}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>

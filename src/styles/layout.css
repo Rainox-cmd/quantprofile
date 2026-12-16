@@ -5,6 +5,8 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .app-main-wrapper {
@@ -197,6 +199,17 @@
   border: 1px solid var(--crystal-border);
 }
 
+/* Mobile Card Switchers (shown on mobile viewports instead of wide input tables) */
+.mobile-cards-list {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.desktop-table-wrap {
+  display: block;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1280px) {
   .kpi-strip {
@@ -204,7 +217,7 @@
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1023px) {
   .grid-asymmetric-main,
   .grid-asymmetric-secondary,
   .grid-2-col,
@@ -220,7 +233,43 @@
   }
 
   .app-content {
-    padding: 16px 16px 28px;
+    padding: 16px 14px 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktop-table-wrap {
+    display: none;
+  }
+
+  .mobile-cards-list {
+    display: flex;
+  }
+
+  .page-header {
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .page-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .btn,
+  .input,
+  .select {
+    min-height: 40px;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+  }
+
+  .segmented-btn {
+    min-height: 34px;
+    padding: 5px 10px;
   }
 }
 
@@ -228,5 +277,29 @@
   .kpi-strip,
   .grid-4-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .app-content {
+    padding: 14px 12px 24px;
+  }
+
+  .card-pad {
+    padding: 13px 14px;
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 374px) {
+  .kpi-strip,
+  .grid-4-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-content {
+    padding: 12px 10px 22px;
   }
 }
