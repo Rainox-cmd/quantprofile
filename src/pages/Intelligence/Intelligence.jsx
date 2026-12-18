@@ -528,12 +528,20 @@ export default function Intelligence() {
                 />
               </div>
               <div className="sample-notice">
-                Window: {selectedStress.start} → {selectedStress.end} ({selectedStress.tradingDays} trading days) · Recovery:{' '}
-                <strong>
-                  {selectedStress.recoveryDays !== null
-                    ? `${selectedStress.recoveryDays} trading days`
-                    : 'Not recovered in window'}
-                </strong>
+                {selectedStress.available ? (
+                  <>
+                    Window: {selectedStress.start} → {selectedStress.end} ({selectedStress.tradingDays} trading days) · Recovery:{' '}
+                    <strong>
+                      {selectedStress.recoveryDays !== null
+                        ? `${selectedStress.recoveryDays} trading days`
+                        : 'Not recovered in window'}
+                    </strong>
+                  </>
+                ) : (
+                  <span style={{ color: 'var(--color-negative)' }}>
+                    No overlapping historical trading days for {selectedStress.start} → {selectedStress.end}. Ensure Start Date is before End Date and at least one holding has CSV history.
+                  </span>
+                )}
               </div>
             </div>
           </section>

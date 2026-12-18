@@ -37,7 +37,8 @@ export function computeSharpeRatio(dailyReturns, riskFreeAnnual = RISK_FREE_RATE
   for (let i = 0; i < n; i++) {
     cumFactor *= 1 + dailyReturns[i];
   }
-  const annualizedReturn = Math.pow(cumFactor, TRADING_DAYS_PER_YEAR / n) - 1;
+  const annualizedReturn =
+    cumFactor > 0 ? Math.pow(cumFactor, TRADING_DAYS_PER_YEAR / n) - 1 : -1;
   const annualizedVol = computeAnnualizedVolatility(dailyReturns) / 100;
   if (annualizedVol <= 0) return 0;
   return (annualizedReturn - riskFreeAnnual) / annualizedVol;

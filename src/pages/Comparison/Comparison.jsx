@@ -72,11 +72,13 @@ export default function Comparison() {
   );
 
   const combinedSeries = useMemo(() => {
+    const mapA = new Map(statsA.series.map((pt) => [pt.date, pt.portfolioCumPct]));
     const mapB = new Map(statsB.series.map((pt) => [pt.date, pt.portfolioCumPct]));
-    return statsA.series.map((pt) => ({
-      date: pt.date,
-      returnA: pt.portfolioCumPct,
-      returnB: mapB.get(pt.date) ?? 0,
+    const allDates = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort();
+    return allDates.map((date) => ({
+      date,
+      returnA: mapA.has(date) ? mapA.get(date) : null,
+      returnB: mapB.has(date) ? mapB.get(date) : null,
     }));
   }, [statsA.series, statsB.series]);
 

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from '../components/Sidebar/Sidebar';
 import Topbar from '../components/Topbar/Topbar';
 import CalculatorPanel from '../components/Calculator/CalculatorPanel';
+import ErrorBoundary from '../components/Common/ErrorBoundary';
 
 const SIDEBAR_STORAGE_KEY = 'quantfolio-sidebar-collapsed';
 
 export default function MainLayout() {
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
@@ -36,7 +38,9 @@ export default function MainLayout() {
       <div className="app-main-wrapper">
         <Topbar mobileOpen={mobileOpen} onOpenMobile={() => setMobileOpen(true)} />
         <main className="app-content">
-          <Outlet />
+          <ErrorBoundary resetKey={location.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <CalculatorPanel />

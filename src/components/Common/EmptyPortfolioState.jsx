@@ -13,7 +13,7 @@ export function EmptyPortfolioState({
   title = 'No Saved Portfolios Yet',
   description = 'Create a hypothetical portfolio in the Portfolio Builder or load the 3 historical starter presets.',
 }) {
-  const { portfoliosError, loadStarterPortfolios } = usePortfolios();
+  const { portfoliosError, portfoliosLoading, loadStarterPortfolios } = usePortfolios();
 
   return (
     <div className="surface-card card-pad" style={{ textAlign: 'center', padding: 48 }}>
@@ -25,8 +25,13 @@ export function EmptyPortfolioState({
         <Link to="/builder?new=1" className="btn btn-primary">
           Open Portfolio Builder
         </Link>
-        <button type="button" className="btn btn-secondary" onClick={loadStarterPortfolios}>
-          Load Starter Portfolios
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={loadStarterPortfolios}
+          disabled={portfoliosLoading}
+        >
+          {portfoliosLoading ? 'Loading...' : 'Load Starter Portfolios'}
         </button>
       </div>
     </div>

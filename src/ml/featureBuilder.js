@@ -60,13 +60,18 @@ function meanOffDiagCorrelation(matrixRows, start, end) {
  *  drawdown_60d, return_zscore_20d, market_dispersion_20d, avg_corr_20d]
  */
 export function buildMarketFeatureSeries(recordsMap, symbols) {
-  if (!recordsMap || !symbols?.length || !recordsMap.SPY) return [];
+  if (!recordsMap || !symbols?.length || !Array.isArray(recordsMap.SPY)) return [];
 
-  const { dates, bySymbol } = alignAssetDates(recordsMap, symbols);
-  if (dates.length < 62) return [];
+  const validSymbols = symbols.filter(
+    (sym) => Array.isArray(recordsMap[sym]) && recordsMap[sym].length >= 2
+  );
+  if (!validSymbols.includes('SPY')) return [];
+
+  const { dates, bySymbol } = alignAssetDates(recordsMap, validSymbols);
+  if (dates.length < 62 || !bySymbol.SPY) return [];
 
   const dailyBySymbol = {};
-  symbols.forEach((sym) => {
+  validSymbols.forEach((sym) => {
     dailyBySymbol[sym] = computeDailyReturns(bySymbol[sym]);
   });
 
@@ -77,12 +82,12 @@ export function buildMarketFeatureSeries(recordsMap, symbols) {
   const retMatrix = [];
   const crossStdPerDay = [];
   for (let i = 0; i < numReturnDays; i++) {
-    const row = symbols.map((sym) => dailyBySymbol[sym][i].dailyReturn);
+    const row = validSymbols.map((sym) => dailyBySymbol[sym]?.[i]?.dailyReturn ?? 0);
     retMatrix.push(row);
     crossStdPerDay.push(sampleStd(row));
   }
 
-  const spyIdx = symbols.indexOf('SPY');
+  const spyIdx = validSymbols.indexOf('SPY');
   const spyReturns = retMatrix.map((row) => row[spyIdx]);
 
   const series = [];

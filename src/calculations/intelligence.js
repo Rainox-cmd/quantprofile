@@ -101,8 +101,9 @@ export function computeCustomHistoricalStressTest(
       const r = prevC > 0 ? (currC - prevC) / prevC : 0;
       rPort += (h.weightPct / 100) * r;
     });
-    const bPrev = bySymbol[benchmarkSymbol][k - 1].close;
-    const bCurr = bySymbol[benchmarkSymbol][k].close;
+    const benchArr = bySymbol[benchmarkSymbol];
+    const bPrev = benchArr?.[k - 1]?.close ?? 0;
+    const bCurr = benchArr?.[k]?.close ?? 0;
     const rBench = bPrev > 0 ? (bCurr - bPrev) / bPrev : 0;
 
     portDaily.push(rPort);

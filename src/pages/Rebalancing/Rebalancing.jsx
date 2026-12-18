@@ -47,7 +47,7 @@ export default function Rebalancing() {
   );
 
   const [targets, setTargets] = useState({});
-  const [appliedMsg, setAppliedMsg] = useState('');
+  const [appliedMsg, setAppliedMsg] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const holdingsSignature = holdings
@@ -60,8 +60,11 @@ export default function Rebalancing() {
       initial[h.symbol] = Number((h.targetPct ?? h.weightPct).toFixed(1));
     });
     setTargets(initial);
-    setAppliedMsg('');
   }, [activePortfolio?.id, activePortfolio?.updatedAt, holdingsSignature]);
+
+  useEffect(() => {
+    setAppliedMsg(null);
+  }, [activePortfolio?.id]);
 
   const effectiveTotal = totalCurrentValue > 0 ? totalCurrentValue : initialTotal;
 
@@ -71,7 +74,7 @@ export default function Rebalancing() {
   );
 
   const handleTargetChange = (symbol, val) => {
-    setAppliedMsg('');
+    setAppliedMsg(null);
     const num = Math.max(0, Math.min(100, Number(val) || 0));
     setTargets((prev) => ({ ...prev, [symbol]: num }));
   };
@@ -88,7 +91,7 @@ export default function Rebalancing() {
       next[sym] = normalized[idx];
     });
     setTargets(next);
-    setAppliedMsg('');
+    setAppliedMsg(null);
   };
 
   const handleResetToActual = () => {
@@ -97,14 +100,14 @@ export default function Rebalancing() {
       next[r.symbol] = Number(r.currentPct.toFixed(1));
     });
     setTargets(next);
-    setAppliedMsg('');
+    setAppliedMsg(null);
   };
 
   const handleSimulateApply = async () => {
     if (!activePortfolio || !isBalanced || saving) return;
     const updatedHoldings = rows.map((r) => ({
       symbol: r.symbol,
-      amount: Math.round(r.targetAmount),
+      amount: Number(Number(r.targetAmount).toFixed(2)),
       targetPct: r.targetPct,
     }));
     setSaving(true);
@@ -113,16 +116,15 @@ export default function Rebalancing() {
         ...activePortfolio,
         holdings: updatedHoldings,
       });
-      logActivity(
-        'Simulated Rebalance Applied',
-        `Restored target weights (${selectedRange.label} drift)`,
-        activePortfolio.name
-      );
-      setAppliedMsg(
-        'Simulated rebalance saved to your Cloud Firestore portfolio (no real trades executed).'
-      );
+      setAppliedMsg({
+        type: 'success',
+        text: 'Simulated rebalance saved to your Cloud Firestore portfolio (no real trades executed).',
+      });
     } catch (err) {
-      setAppliedMsg(err?.message || 'Unable to save simulated rebalance.');
+      setAppliedMsg({
+        type: 'error',
+        text: err?.message || 'Unable to save simulated rebalance.',
+      });
     } finally {
       setSaving(false);
     }
@@ -257,21 +259,26 @@ export default function Rebalancing() {
       {appliedMsg && (
         <div
           className="surface-card"
-          role="status"
+          role={appliedMsg.type === 'error' ? 'alert' : 'status'}
           style={{
             padding: '10px 14px',
             marginBottom: 14,
-            borderColor: 'var(--color-positive)',
-            backgroundColor: 'var(--color-positive-muted)',
-            color: 'var(--color-positive)',
+            borderColor:
+              appliedMsg.type === 'error' ? 'var(--color-negative)' : 'var(--color-positive)',
+            backgroundColor:
+              appliedMsg.type === 'error'
+                ? 'var(--color-negative-muted)'
+                : 'var(--color-positive-muted)',
+            color:
+              appliedMsg.type === 'error' ? 'var(--color-negative)' : 'var(--color-positive)',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
             fontSize: 13,
           }}
         >
-          <CheckCircle2 size={15} />
-          <span>{appliedMsg}</span>
+          {appliedMsg.type === 'error' ? <AlertTriangle size={15} /> : <CheckCircle2 size={15} />}
+          <span>{appliedMsg.text}</span>
         </div>
       )}
 

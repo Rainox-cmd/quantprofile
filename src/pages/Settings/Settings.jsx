@@ -7,18 +7,32 @@ import { usePortfolios } from '../../context/PortfolioContext';
 export default function Settings() {
   const { theme, setTheme, prefs, updatePref } = useTheme();
   const { user, logout, deleteAccount } = useAuth();
-  const { loadStarterPortfolios, deleteAllUserData } = usePortfolios();
+  const { loadStarterPortfolios, deleteAllUserData, portfoliosLoading, portfoliosError } = usePortfolios();
   const [starterDone, setStarterDone] = useState(false);
   const [showDeleteBox, setShowDeleteBox] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const handleLoadStarter = async () => {
-    await loadStarterPortfolios();
-    setStarterDone(true);
-    setTimeout(() => setStarterDone(false), 3000);
+    setActionError('');
+    setStarterDone(false);
+    const ok = await loadStarterPortfolios();
+    if (ok) {
+      setStarterDone(true);
+      setTimeout(() => setStarterDone(false), 3000);
+    }
+  };
+
+  const handleLogout = async () => {
+    setActionError('');
+    try {
+      await logout();
+    } catch (err) {
+      setActionError(err?.message || 'Unable to sign out.');
+    }
   };
 
   const handleDeleteAccount = async (e) => {
@@ -208,11 +222,16 @@ export default function Settings() {
           </p>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-secondary" onClick={handleLoadStarter}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleLoadStarter}
+              disabled={portfoliosLoading}
+            >
               <Plus size={14} />
-              Add Starter Portfolios
+              {portfoliosLoading ? 'Adding...' : 'Add Starter Portfolios'}
             </button>
-            <button type="button" className="btn btn-danger-ghost" onClick={logout}>
+            <button type="button" className="btn btn-danger-ghost" onClick={handleLogout}>
               <LogOut size={14} />
               Sign Out
             </button>
@@ -234,6 +253,16 @@ export default function Settings() {
               >
                 <Check size={14} />
                 Added starter portfolios to Firestore
+              </span>
+            )}
+            {(actionError || portfoliosError) && (
+              <span
+                className="text-negative"
+                role="alert"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5 }}
+              >
+                <AlertTriangle size={14} />
+                {actionError || portfoliosError}
               </span>
             )}
           </div>

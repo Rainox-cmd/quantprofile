@@ -52,7 +52,7 @@ export function PortfolioProvider({ children }) {
 
   const ensureMarketData = useCallback(() => {
     if (!user?.uid) return null;
-    if (marketData.loading || (marketData.recordsMap && !marketData.error)) return null;
+    if (marketData.loading || marketData.recordsMap || marketData.error) return null;
     return fetchMarketData();
   }, [user?.uid, marketData.loading, marketData.recordsMap, marketData.error, fetchMarketData]);
 
@@ -138,13 +138,11 @@ export function PortfolioProvider({ children }) {
     }
     const target = portfolios.find((p) => p.id === id);
     await fsDeletePortfolio(user.uid, id);
-    setPortfolios((prev) => {
-      const next = prev.filter((p) => p.id !== id);
-      if (activePortfolioId === id) {
-        setActivePortfolioId(next[0]?.id || '');
-      }
-      return next;
-    });
+    setPortfolios((prev) => prev.filter((p) => p.id !== id));
+    if (activePortfolioId === id) {
+      const next = portfolios.filter((p) => p.id !== id);
+      setActivePortfolioId(next[0]?.id || '');
+    }
     if (target) {
       logActivity('Portfolio Deleted', 'Removed from Cloud Firestore', target.name);
     }
@@ -188,8 +186,10 @@ export function PortfolioProvider({ children }) {
         setActivePortfolioId(createdList[0].id);
       }
       logActivity('Starter Portfolios Loaded', 'Saved 3 historical presets to Firestore', 'Workspace');
+      return true;
     } catch (err) {
       setPortfoliosError(err?.message || 'Unable to create starter portfolios.');
+      return false;
     } finally {
       setPortfoliosLoading(false);
     }

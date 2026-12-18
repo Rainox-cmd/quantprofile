@@ -399,20 +399,28 @@ export default function RiskAnalysis() {
               </tr>
             </thead>
             <tbody>
-              {riskContributions.items.map((item) => (
-                <tr key={item.symbol}>
-                  <td className="mono" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
-                    {item.symbol}
+              {riskContributions.items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="text-secondary" style={{ textAlign: 'center', padding: 18 }}>
+                    Historical CSV price data is unavailable for the holdings in this portfolio.
                   </td>
-                  <td className="text-right num">{item.weightPct.toFixed(1)}%</td>
-                  <td className="text-right num">{item.assetVolPct.toFixed(2)}%</td>
-                  <td className="text-right num">{item.mctrPct.toFixed(2)}%</td>
-                  <td className="text-right num" style={{ fontWeight: 600 }}>
-                    {item.riskSharePct.toFixed(1)}%
-                  </td>
-                  <td className="text-right num text-secondary">{item.hhiSharePct.toFixed(2)}%</td>
                 </tr>
-              ))}
+              ) : (
+                riskContributions.items.map((item) => (
+                  <tr key={item.symbol}>
+                    <td className="mono" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>
+                      {item.symbol}
+                    </td>
+                    <td className="text-right num">{item.weightPct.toFixed(1)}%</td>
+                    <td className="text-right num">{item.assetVolPct.toFixed(2)}%</td>
+                    <td className="text-right num">{item.mctrPct.toFixed(2)}%</td>
+                    <td className="text-right num" style={{ fontWeight: 600 }}>
+                      {item.riskSharePct.toFixed(1)}%
+                    </td>
+                    <td className="text-right num text-secondary">{item.hhiSharePct.toFixed(2)}%</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

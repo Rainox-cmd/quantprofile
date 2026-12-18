@@ -93,7 +93,7 @@ export default function PortfolioBuilder() {
       setCustomError('');
       setValidationError('');
       setSaveSuccess('');
-    } else if (sourcePortfolio) {
+    } else if (sourcePortfolio && Array.isArray(sourcePortfolio.holdings)) {
       const nextRows = sourcePortfolio.holdings.map((h) => ({
         symbol: h.symbol,
         amount: round2(h.amount),
@@ -120,7 +120,7 @@ export default function PortfolioBuilder() {
       const res = addHoldingToDraft(prev, asset.symbol, 0);
       return res.holdings;
     });
-  }, [paramAsset]);
+  }, [paramAsset, isNewMode, sourcePortfolio?.id]);
 
   const draftValidation = useMemo(
     () => validatePortfolioDraft({ name, holdings: rows, totalBudget }),
