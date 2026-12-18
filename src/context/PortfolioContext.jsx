@@ -9,6 +9,7 @@ import {
   getUserPortfolios,
 } from '../services/portfolioService';
 import { useAuth } from './AuthContext';
+import { formatNetworkError } from '../utils/network';
 
 const PortfolioContext = createContext(null);
 
@@ -42,7 +43,7 @@ export function PortfolioProvider({ children }) {
     } catch (err) {
       setMarketData({
         loading: false,
-        error: err?.message || 'Failed to load historical market CSV files.',
+        error: formatNetworkError(err, 'Failed to load historical market CSV files.'),
         metadata: null,
         recordsMap: null,
       });
@@ -75,7 +76,9 @@ export function PortfolioProvider({ children }) {
         return list[0]?.id || '';
       });
     } catch (err) {
-      setPortfoliosError(err?.message || 'Unable to load portfolios from Cloud Firestore.');
+      setPortfoliosError(
+        formatNetworkError(err, 'Unable to load portfolios from Cloud Firestore.')
+      );
     } finally {
       setPortfoliosLoading(false);
     }
@@ -112,9 +115,14 @@ export function PortfolioProvider({ children }) {
     const isExisting =
       Boolean(portfolioInput.id) && portfolios.some((p) => p.id === portfolioInput.id);
 
-    const saved = isExisting
-      ? await fsUpdatePortfolio(user.uid, portfolioInput.id, portfolioInput)
-      : await fsCreatePortfolio(user.uid, portfolioInput);
+    let saved;
+    try {
+      saved = isExisting
+        ? await fsUpdatePortfolio(user.uid, portfolioInput.id, portfolioInput)
+        : await fsCreatePortfolio(user.uid, portfolioInput);
+    } catch (err) {
+      throw new Error(formatNetworkError(err, 'Unable to save portfolio to Cloud Firestore.'));
+    }
 
     setPortfolios((prev) => {
       if (isExisting) {
@@ -137,7 +145,11 @@ export function PortfolioProvider({ children }) {
       throw new Error('You must be signed in to delete a portfolio.');
     }
     const target = portfolios.find((p) => p.id === id);
-    await fsDeletePortfolio(user.uid, id);
+    try {
+      await fsDeletePortfolio(user.uid, id);
+    } catch (err) {
+      throw new Error(formatNetworkError(err, 'Unable to delete portfolio from Cloud Firestore.'));
+    }
     setPortfolios((prev) => prev.filter((p) => p.id !== id));
     if (activePortfolioId === id) {
       const next = portfolios.filter((p) => p.id !== id);
@@ -152,13 +164,18 @@ export function PortfolioProvider({ children }) {
     if (!user?.uid) return null;
     const source = portfolios.find((p) => p.id === id);
     if (!source) return null;
-    const created = await fsCreatePortfolio(user.uid, {
-      name: `${source.name} (Copy)`,
-      description: source.description,
-      benchmark: source.benchmark,
-      isSample: false,
-      holdings: source.holdings,
-    });
+    let created;
+    try {
+      created = await fsCreatePortfolio(user.uid, {
+        name: `${source.name} (Copy)`,
+        description: source.description,
+        benchmark: source.benchmark,
+        isSample: false,
+        holdings: source.holdings,
+      });
+    } catch (err) {
+      throw new Error(formatNetworkError(err, 'Unable to duplicate portfolio in Cloud Firestore.'));
+    }
     setPortfolios((prev) => [created, ...prev]);
     setActivePortfolioId(created.id);
     logActivity('Portfolio Duplicated', `Cloned from ${source.name}`, created.name);
@@ -188,7 +205,7 @@ export function PortfolioProvider({ children }) {
       logActivity('Starter Portfolios Loaded', 'Saved 3 historical presets to Firestore', 'Workspace');
       return true;
     } catch (err) {
-      setPortfoliosError(err?.message || 'Unable to create starter portfolios.');
+      setPortfoliosError(formatNetworkError(err, 'Unable to create starter portfolios.'));
       return false;
     } finally {
       setPortfoliosLoading(false);

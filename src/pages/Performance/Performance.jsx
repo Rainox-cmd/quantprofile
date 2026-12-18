@@ -26,6 +26,7 @@ import {
   HistoricalCoverageNotice,
   MarketDataErrorBanner,
   MarketDataLoadingNotice,
+  PortfolioErrorBanner,
 } from '../../components/Common/MarketDataStatus';
 import PerformanceLineChart from '../../components/Charts/PerformanceLineChart';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
@@ -121,6 +122,7 @@ export default function Analytics() {
         </div>
       </div>
 
+      <PortfolioErrorBanner />
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
       <HistoricalCoverageNotice analytics={analytics} />

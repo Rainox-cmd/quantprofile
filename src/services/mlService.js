@@ -5,11 +5,12 @@
 
 import { scoreIsolationForest } from '../ml/isolationForest.js';
 import { predictKMeans } from '../ml/kmeansRegimes.js';
+import { fetchWithTimeout } from '../utils/network.js';
 
 let artifactsPromise = null;
 
 async function fetchJson(path) {
-  const res = await fetch(path);
+  const res = await fetchWithTimeout(path, {}, { timeoutMs: 15000, retries: 2 });
   if (!res.ok) {
     throw new Error(`Failed to load ML artifact ${path} (HTTP ${res.status}).`);
   }

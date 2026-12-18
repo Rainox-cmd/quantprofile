@@ -28,11 +28,20 @@ function formatAuthError(err) {
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
+    case 'auth/invalid-login-credentials':
       return 'Invalid email or password.';
+    case 'auth/missing-email':
+      return 'Please enter your email address.';
+    case 'auth/missing-password':
+      return 'Please enter your password.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled. Please contact support.';
+    case 'auth/web-storage-unsupported':
+      return 'Browser storage is blocked or unsupported. Enable cookies/storage and retry.';
     case 'auth/too-many-requests':
       return 'Too many failed attempts. Please wait a moment and try again.';
     case 'auth/network-request-failed':
-      return 'Network error while contacting Firebase Authentication.';
+      return 'Network error while contacting Firebase Authentication. Check your connection and retry.';
     case 'auth/operation-not-allowed':
       return 'Email/Password sign-in is not enabled in Firebase Console.';
     case 'auth/requires-recent-login':
@@ -51,9 +60,10 @@ function ensureAuth() {
 
 export async function registerWithEmail(email, password) {
   const authInstance = ensureAuth();
+  const cleanEmail = String(email || '').trim();
   try {
-    await setPersistence(authInstance, browserLocalPersistence);
-    const cred = await createUserWithEmailAndPassword(authInstance, email.trim(), password);
+    await setPersistence(authInstance, browserLocalPersistence).catch(() => {});
+    const cred = await createUserWithEmailAndPassword(authInstance, cleanEmail, password);
     return cred.user;
   } catch (err) {
     throw new Error(formatAuthError(err));
@@ -62,9 +72,10 @@ export async function registerWithEmail(email, password) {
 
 export async function loginWithEmail(email, password) {
   const authInstance = ensureAuth();
+  const cleanEmail = String(email || '').trim();
   try {
-    await setPersistence(authInstance, browserLocalPersistence);
-    const cred = await signInWithEmailAndPassword(authInstance, email.trim(), password);
+    await setPersistence(authInstance, browserLocalPersistence).catch(() => {});
+    const cred = await signInWithEmailAndPassword(authInstance, cleanEmail, password);
     return cred.user;
   } catch (err) {
     throw new Error(formatAuthError(err));

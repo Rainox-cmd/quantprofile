@@ -25,7 +25,7 @@ import {
 } from '../../calculations/portfolio';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus';
+import { MarketDataErrorBanner, PortfolioErrorBanner } from '../../components/Common/MarketDataStatus';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Rebalancing() {
@@ -188,6 +188,7 @@ export default function Rebalancing() {
         </div>
       </div>
 
+      <PortfolioErrorBanner />
       <MarketDataErrorBanner />
 
       {/* Beginner-Friendly Rebalancing Guide */}

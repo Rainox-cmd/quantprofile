@@ -2,6 +2,8 @@
 // Lightweight CSV & Metadata Loader for public/data/
 // ==========================================================================
 
+import { fetchWithTimeout } from './network.js';
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -73,13 +75,14 @@ export async function fetchAssetCSV(symbol) {
   }
 
   const url = `/data/${encodeURIComponent(cleanSymbol)}.csv`;
-  const response = await fetch(url);
+  const response = await fetchWithTimeout(url, {}, { timeoutMs: 12000, retries: 2 });
   if (!response.ok) {
     throw new Error(`Unable to load historical data for ${cleanSymbol} (HTTP ${response.status}).`);
   }
 
   const text = await response.text();
-  if (text.trimStart().startsWith('<!doctype') || text.trimStart().startsWith('<html')) {
+  const trimmedLower = text.trimStart().toLowerCase();
+  if (trimmedLower.startsWith('<!doctype') || trimmedLower.startsWith('<html')) {
     throw new Error(`Historical CSV file for ${cleanSymbol} was not found.`);
   }
 
@@ -87,7 +90,7 @@ export async function fetchAssetCSV(symbol) {
 }
 
 export async function fetchMetadata() {
-  const response = await fetch('/data/metadata.json');
+  const response = await fetchWithTimeout('/data/metadata.json', {}, { timeoutMs: 10000, retries: 2 });
   if (!response.ok) {
     throw new Error(`Unable to load dataset metadata (HTTP ${response.status}).`);
   }

@@ -38,6 +38,7 @@ export default function Portfolios() {
   const [actionError, setActionError] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [duplicatingId, setDuplicatingId] = useState(null);
 
   const handleOpenDashboard = (id) => {
     setActivePortfolioId(id);
@@ -63,11 +64,15 @@ export default function Portfolios() {
   };
 
   const handleDuplicate = async (id) => {
+    if (duplicatingId) return;
     setActionError('');
+    setDuplicatingId(id);
     try {
       await duplicatePortfolio(id);
     } catch (err) {
       setActionError(err?.message || 'Unable to duplicate portfolio.');
+    } finally {
+      setDuplicatingId(null);
     }
   };
 
@@ -271,6 +276,7 @@ export default function Portfolios() {
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
+                      disabled={duplicatingId === pf.id}
                       onClick={() => handleDuplicate(pf.id)}
                       title="Duplicate portfolio"
                       aria-label={`Duplicate ${pf.name}`}

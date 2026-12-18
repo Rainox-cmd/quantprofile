@@ -22,7 +22,7 @@ import {
 } from '../../calculations/portfolio';
 import { SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner } from '../../components/Common/MarketDataStatus';
+import { MarketDataErrorBanner, PortfolioErrorBanner } from '../../components/Common/MarketDataStatus';
 import AllocationDonutChart from '../../components/Charts/AllocationDonutChart';
 
 export default function PortfolioBuilder() {
@@ -334,6 +334,7 @@ export default function PortfolioBuilder() {
         </div>
       </div>
 
+      <PortfolioErrorBanner />
       <MarketDataErrorBanner />
 
       {/* Persistent Portfolio Budget Summary */}

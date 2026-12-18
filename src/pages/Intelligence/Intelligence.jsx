@@ -22,6 +22,7 @@ import {
   Printer,
   CheckCircle2,
   AlertTriangle,
+  RefreshCw,
 } from 'lucide-react';
 import { useEnsureMarketData, usePortfolios } from '../../context/PortfolioContext';
 import { AVAILABLE_SYMBOLS } from '../../services/marketDataService';
@@ -41,7 +42,7 @@ import { formatCurrency, formatSignedPct, getPortfolioTotalValue } from '../../d
 import { exportPortfolioCSVReport, printPortfolioReport } from '../../utils/reportExporter';
 import { PortfolioSelector, SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import { MarketDataErrorBanner, MarketDataLoadingNotice, PortfolioErrorBanner } from '../../components/Common/MarketDataStatus';
 import StatCard from '../../components/StatCard/StatCard';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
@@ -64,8 +65,11 @@ export default function Intelligence() {
   const [stressLabel, setStressLabel] = useState('2008–2009 Global Financial Crisis');
   const [whatIfAmounts, setWhatIfAmounts] = useState({});
 
+  const [mlRetryKey, setMlRetryKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
+    setMlState((prev) => ({ ...prev, loading: true, error: null }));
     loadMLArtifacts()
       .then((data) => {
         if (!cancelled) setMlState({ loading: false, error: null, data });
@@ -82,7 +86,7 @@ export default function Intelligence() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [mlRetryKey]);
 
   useEffect(() => {
     const initial = {};
@@ -95,24 +99,25 @@ export default function Intelligence() {
   // Build aligned 23-asset ML features & run pure-JS inference once
   const mlEvaluation = useMemo(() => {
     if (!marketData.recordsMap || !mlState.data) return null;
-    const { isolationForest, kmeansModel, featureScaler, featureMetadata } = mlState.data;
-    const featureSeries = buildMarketFeatureSeries(marketData.recordsMap, AVAILABLE_SYMBOLS);
-    const profiles = buildRegimeProfiles(kmeansModel, featureMetadata.feature_names);
+    try {
+      const { isolationForest, kmeansModel, featureScaler, featureMetadata } = mlState.data;
+      const featureSeries = buildMarketFeatureSeries(marketData.recordsMap, AVAILABLE_SYMBOLS);
+      const profiles = buildRegimeProfiles(kmeansModel, featureMetadata.feature_names);
 
-    const scoredSeries = featureSeries.map((pt) => {
-      const ifRes = scoreIsolationForestRaw(pt.featuresRaw, isolationForest, featureScaler);
-      const kmRes = predictKMeansRaw(pt.featuresRaw, kmeansModel, featureScaler);
-      return {
-        date: pt.date,
-        spyClose: pt.spyClose,
-        decisionScore: Number(ifRes.decisionFunction.toFixed(4)),
-        isAnomaly: ifRes.isAnomaly,
-        cluster: kmRes.cluster,
-        regimeLabel: profiles[kmRes.cluster]?.label || `Regime ${kmRes.cluster}`,
-        vol20dPct: Number((pt.featuresRaw[2] * 100).toFixed(2)),
-        dd60dPct: Number((pt.featuresRaw[4] * 100).toFixed(2)),
-      };
-    });
+      const scoredSeries = featureSeries.map((pt) => {
+        const ifRes = scoreIsolationForestRaw(pt.featuresRaw, isolationForest, featureScaler);
+        const kmRes = predictKMeansRaw(pt.featuresRaw, kmeansModel, featureScaler);
+        return {
+          date: pt.date,
+          spyClose: pt.spyClose,
+          decisionScore: Number(ifRes.decisionFunction.toFixed(4)),
+          isAnomaly: ifRes.isAnomaly,
+          cluster: kmRes.cluster,
+          regimeLabel: profiles[kmRes.cluster]?.label || `Regime ${kmRes.cluster}`,
+          vol20dPct: Number((pt.featuresRaw[2] * 100).toFixed(2)),
+          dd60dPct: Number((pt.featuresRaw[4] * 100).toFixed(2)),
+        };
+      });
 
     const anomalies = scoredSeries.filter((d) => d.isAnomaly);
     const topAnomalies = [...scoredSeries]
@@ -126,14 +131,17 @@ export default function Intelligence() {
       regimeCounts[d.cluster] = (regimeCounts[d.cluster] || 0) + 1;
     });
 
-    return {
-      totalDays: scoredSeries.length,
-      anomaliesCount: anomalies.length,
-      topAnomalies,
-      recentScored,
-      profiles: Object.values(profiles),
-      regimeCounts,
-    };
+      return {
+        totalDays: scoredSeries.length,
+        anomaliesCount: anomalies.length,
+        topAnomalies,
+        recentScored,
+        profiles: Object.values(profiles),
+        regimeCounts,
+      };
+    } catch {
+      return null;
+    }
   }, [marketData.recordsMap, mlState.data]);
 
   const stressTests = useMemo(
@@ -264,6 +272,7 @@ export default function Intelligence() {
         </div>
       </div>
 
+      <PortfolioErrorBanner />
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
 
@@ -299,8 +308,26 @@ export default function Intelligence() {
           {mlState.loading ? (
             <div className="surface-card card-pad">Loading trained ML artifacts...</div>
           ) : mlState.error ? (
-            <div className="surface-card card-pad text-negative" role="alert">
-              {mlState.error}
+            <div
+              className="surface-card card-pad text-negative"
+              role="alert"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <span>{mlState.error}</span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setMlRetryKey((k) => k + 1)}
+              >
+                <RefreshCw size={13} />
+                Retry ML Load
+              </button>
             </div>
           ) : (
             <>

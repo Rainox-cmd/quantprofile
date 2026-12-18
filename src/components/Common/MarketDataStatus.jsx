@@ -37,6 +37,47 @@ export function MarketDataErrorBanner() {
   );
 }
 
+export function PortfolioErrorBanner() {
+  const { portfoliosError, refreshPortfolios, portfoliosLoading } = usePortfolios();
+  if (!portfoliosError) return null;
+
+  return (
+    <div
+      className="surface-card"
+      role="alert"
+      style={{
+        padding: '12px 16px',
+        marginBottom: 16,
+        borderColor: 'var(--color-negative)',
+        backgroundColor: 'var(--color-negative-muted)',
+        color: 'var(--color-negative)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        flexWrap: 'wrap',
+        fontSize: 13,
+      }}
+    >
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <AlertCircle size={16} />
+        <span>
+          <strong>Portfolio Sync Error:</strong> {portfoliosError}
+        </span>
+      </span>
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        onClick={refreshPortfolios}
+        disabled={portfoliosLoading}
+      >
+        <RefreshCw size={13} />
+        {portfoliosLoading ? 'Retrying...' : 'Retry'}
+      </button>
+    </div>
+  );
+}
+
 export function MarketDataLoadingNotice() {
   const { marketData } = usePortfolios();
   if (!marketData.loading) return null;

@@ -21,7 +21,11 @@ import {
 import { computeHistoricalPortfolioAnalytics } from '../../calculations/portfolio';
 import { SampleDataBadge } from '../../components/Common/PortfolioSelector';
 import { EmptyPortfolioState, PortfolioLoadingState } from '../../components/Common/EmptyPortfolioState';
-import { MarketDataErrorBanner, MarketDataLoadingNotice } from '../../components/Common/MarketDataStatus';
+import {
+  MarketDataErrorBanner,
+  MarketDataLoadingNotice,
+  PortfolioErrorBanner,
+} from '../../components/Common/MarketDataStatus';
 import ChartTooltip from '../../components/Charts/ChartTooltip';
 
 export default function Comparison() {
@@ -158,6 +162,7 @@ export default function Comparison() {
         </div>
       </div>
 
+      <PortfolioErrorBanner />
       <MarketDataErrorBanner />
       <MarketDataLoadingNotice />
 

@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar/Sidebar';
 import Topbar from '../components/Topbar/Topbar';
 import CalculatorPanel from '../components/Calculator/CalculatorPanel';
 import ErrorBoundary from '../components/Common/ErrorBoundary';
+import NetworkStatusBanner from '../components/Common/NetworkStatusBanner';
 
 const SIDEBAR_STORAGE_KEY = 'quantfolio-sidebar-collapsed';
 
@@ -38,6 +39,7 @@ export default function MainLayout() {
       <div className="app-main-wrapper">
         <Topbar mobileOpen={mobileOpen} onOpenMobile={() => setMobileOpen(true)} />
         <main className="app-content">
+          <NetworkStatusBanner />
           <ErrorBoundary resetKey={location.pathname}>
             <Outlet />
           </ErrorBoundary>
