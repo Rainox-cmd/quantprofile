@@ -35,47 +35,31 @@ Quantfolio is an educational historical portfolio analytics, machine-learning ma
 
 ---
 
-## Local Setup & Installation
+## Usage, Development & Deployment
 
-1. **Clone the repository and install dependencies locally:**
+### 1. End-User Website Usage
+Visitors access the hosted web application directly in any desktop or mobile browser. No Node.js, npm, Git, or Firebase CLI installation is required on user devices.
 
-```bash
-npm install
-```
-
+### 2. Developer Installation & Local Execution
+1. **Install dependencies locally:**
+   ```bash
+   npm install
+   ```
 2. **Configure Firebase environment variables:**
-
-Copy `.env.example` to `.env.local` (or `.env`) and fill in your Firebase Web App credentials:
-
-```bash
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-```
-
+   Copy `.env.example` to `.env.local` (or `.env`) and fill in your Firebase Web App values (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`).
 3. **Configure Firebase Console:**
    - Enable **Email/Password** sign-in under **Authentication → Sign-in method**.
-   - Create a **Cloud Firestore** database.
-   - Open **Firestore Database → Rules**, paste the contents of `firestore.rules`, test in Rules Playground, and click **Publish**.
+   - Create a **Cloud Firestore** database, test `firestore.rules` in Rules Playground, and click **Publish**.
+4. **Start locally (or use `setup.bat` and `run.bat` on Windows — see [WINDOWS_SETUP.md](WINDOWS_SETUP.md)):**
+   ```bash
+   npm run dev
+   ```
 
-4. **Start the development server:**
+### 3. GitHub Source-Code Contribution
+Use standard Git workflows (`git status`, `git add`, `git commit`, `git push`) to manage source code changes. Never commit `.env`, `.env.local`, `node_modules/`, `dist/`, or raw upload folders (`quantfolio_ml_upload/`).
 
-```bash
-npm run dev
-```
-
-5. **Build and preview for production:**
-
-```bash
-npm run build
-npm run preview
-```
-
-6. **Firebase Hosting (Spark Plan):**
-   `firebase.json` is preconfigured for `dist/` SPA rewrites, `Cache-Control` policies, and strict CSP/security headers. Associate your project (`firebase login` and `firebase use --add`) before running `firebase deploy --only hosting`.
+### 4. Firebase Hosting Deployment
+GitHub pushes do not deploy the live website. Build the static bundle (`npm run build` → `dist/`) and deploy separately with Firebase Hosting (`firebase deploy --only hosting` via Google Cloud Shell or Firebase CLI, using `firebase.json`). See [WINDOWS_SETUP.md](WINDOWS_SETUP.md) for Windows-specific setup and deployment notes.
 
 ---
 

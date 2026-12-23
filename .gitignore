@@ -46,8 +46,9 @@ pnpm-debug.log*
 *.tmp
 *.temp
 
-# Large raw archives
+# Large raw archives and upload bundles
 *.zip
+quantfolio_ml_upload/
 
 # Python artifacts
 __pycache__/
