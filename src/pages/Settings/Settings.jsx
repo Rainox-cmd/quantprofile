@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Sun, Moon, Plus, Shield, Info, Check, LogOut, Trash2, AlertTriangle } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -16,13 +16,18 @@ export default function Settings() {
   const [deleteError, setDeleteError] = useState('');
   const [actionError, setActionError] = useState('');
 
+  useEffect(() => {
+    if (!starterDone) return;
+    const timer = setTimeout(() => setStarterDone(false), 3000);
+    return () => clearTimeout(timer);
+  }, [starterDone]);
+
   const handleLoadStarter = async () => {
     setActionError('');
     setStarterDone(false);
     const ok = await loadStarterPortfolios();
     if (ok) {
       setStarterDone(true);
-      setTimeout(() => setStarterDone(false), 3000);
     }
   };
 

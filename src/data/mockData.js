@@ -86,7 +86,7 @@ export const INITIAL_PORTFOLIOS = [
 ];
 
 export const RECENT_ACTIVITY = [
-  { id: 'act-1', date: '2017-11-10', action: 'Dataset Loaded', detail: 'Aligned 506 trading days (2015–2017)', portfolio: 'All Portfolios' },
+  { id: 'act-1', date: '2017-11-10', action: 'Dataset Loaded', detail: 'Aligned 3,201 trading days (2005–2017)', portfolio: 'All Portfolios' },
   { id: 'act-2', date: '2017-11-10', action: 'Benchmark Ready', detail: 'SPY aligned as S&P 500 benchmark', portfolio: 'Core Mega-Cap & Index' },
   { id: 'act-3', date: '2017-11-10', action: 'Risk Model Ready', detail: 'Daily volatility, drawdown & correlations', portfolio: 'High-Growth Tech Sleeve' },
 ];
